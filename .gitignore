@@ -4,3 +4,4 @@
 .Rhistory
 .RData
 code/.Rproj.user/
+testthat-problems.rds
