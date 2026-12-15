@@ -52,3 +52,15 @@ test_that("reusing the learner doesn't change a returned model", {
   classifyPairs(classifier = learner, data = d)
   expect_equal(lapply(res$models, function(m) m$model$tab), before)
 })
+
+test_that("tuneModel doesn't change the user's learner", {
+  skip_if_not_installed("ranger")
+  learner = tuningtestclassifier$clone(deep = TRUE)
+  before = learner$param_set$values
+  ps = paradox::ps(num.trees = paradox::p_int(lower = 1, upper = 20))
+  design = as.data.frame(paradox::generate_design_random(ps, 3)$data)
+  res = tuneModel(ldf = d, llama.fun = classify, learner = learner, design = design,
+    metric = misclassificationPenalties, nfolds = 2L, quiet = TRUE)
+  expect_equal(learner$param_set$values, before)
+  expect_null(learner$model)
+})

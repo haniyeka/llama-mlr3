@@ -26,7 +26,7 @@ function(ldf, llama.fun, learner, design, metric = parscores, nfolds = 10L, quie
         outer.split.ldf$train = list(ldf$train[[i]])
         outer.split.ldf$test = list(ldf$test[[i]])
 
-        learner2 = learner
+        learner2 = learner$clone(deep = TRUE)
         do.call(function(...) learner2$param_set$set_values(...), best.parvals)
         model = llama.fun(learner2, data = outer.split.ldf)
 
@@ -36,7 +36,7 @@ function(ldf, llama.fun, learner, design, metric = parscores, nfolds = 10L, quie
     })
 
     best.parvals = tuneLlamaModel(ldf, llama.fun, learner, design, metric, quiet)
-    learner2 = learner
+    learner2 = learner$clone(deep = TRUE)
     do.call(function(...) learner2$param_set$set_values(...), best.parvals)
     full.split.ldf = ldf
     full.split.ldf$train = list(ldf$train[[1]])
@@ -66,8 +66,9 @@ function(ldf, llama.fun, learner, design, metric, quiet) {
           new_params[[param_name]] <- pars[[param_name]]
         }
         
-        do.call(function(...) learner$param_set$set_values(...), new_params)
-        model = llama.fun(learner, ldf)
+        learner2 = learner$clone(deep = TRUE)
+        do.call(function(...) learner2$param_set$set_values(...), new_params)
+        model = llama.fun(learner2, ldf)
         score = mean(metric(ldf, model))
 
         if(!quiet) message(paste("      [", paste(names(pars), pars, sep = " = ", collapse = ", "), "], score = ", score, sep = ""))
