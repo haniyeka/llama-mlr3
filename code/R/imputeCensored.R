@@ -25,11 +25,11 @@ function(data=NULL, estimator=lrn("regr.lm"), epsilon=0.1, maxit=1000) {
             haveind = splits$`TRUE`
             wantind = splits$`FALSE`
             if(is.null(data$algorithmFeatures)) {
-                task = TaskRegr$new(id="imputation", target="target", backend=cbind(data.frame(target=data$data[haveind,p]), data$data[haveind,][data$features]))
+                task = TaskRegr$new(id="imputation", target = ".llama_target", backend=cbind(data.frame(.llama_target=data$data[haveind,p]), data$data[haveind,][data$features]))
                 model = estimator$clone(deep = TRUE)$train(task=task)
                 data$data[wantind,p] = model$predict_newdata(newdata=data$data[wantind,][data$features])$response
             } else {
-                task = TaskRegr$new(id="imputation", target="target", backend=cbind(data.frame(target=data$data[haveind,p]), data$data[haveind,][c(data$features, data$algorithmFeatures)]))
+                task = TaskRegr$new(id="imputation", target = ".llama_target", backend=cbind(data.frame(.llama_target=data$data[haveind,p]), data$data[haveind,][c(data$features, data$algorithmFeatures)]))
                 model = estimator$clone(deep = TRUE)$train(task=task)
                 data$data[wantind,p] = model$predict_newdata(newdata=data$data[wantind,][c(data$features, data$algorithmFeatures)])$response
             }
@@ -38,11 +38,11 @@ function(data=NULL, estimator=lrn("regr.lm"), epsilon=0.1, maxit=1000) {
             it = 1
             while(diff > epsilon) {
                 if(is.null(data$algorithmFeatures)) {
-                    task = TaskRegr$new(id="imputation", target="target", backend=cbind(data.frame(target=data$data[[p]]), data$data[data$features]))
+                    task = TaskRegr$new(id="imputation", target = ".llama_target", backend=cbind(data.frame(.llama_target=data$data[[p]]), data$data[data$features]))
                     model = estimator$clone(deep = TRUE)$train(task=task)
                     preds = model$predict_newdata(newdata=data$data[wantind,][data$features])$response
                 } else {
-                    task = TaskRegr$new(id="imputation", target="target", backend=cbind(data.frame(target=data$data[[p]]), data$data[c(data$features, data$algorithmFeatures)]))
+                    task = TaskRegr$new(id="imputation", target = ".llama_target", backend=cbind(data.frame(.llama_target=data$data[[p]]), data$data[c(data$features, data$algorithmFeatures)]))
                     model = estimator$clone(deep = TRUE)$train(task=task)
                     preds = model$predict_newdata(newdata=data$data[wantind,][c(data$features, data$algorithmFeatures)])$response
                 }

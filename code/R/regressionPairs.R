@@ -25,10 +25,10 @@ function(regressor=NULL, data=NULL, pre=function(x, y=NULL) { list(features=x) }
     worstScore = if(data$minimize) { Inf } else { -Inf }
     
     if(is.null(data$algorithmFeatures)) {
-      totalBests = data.frame(target=factor(breakBestTies(data), levels=data$performance))
+      totalBests = data.frame(.llama_target=factor(breakBestTies(data), levels=data$performance))
       combns = combn(data$performance, 2)
     } else {
-      totalBests = data.frame(target=factor(breakBestTies(data, pairs=TRUE), levels=data$algorithmNames))
+      totalBests = data.frame(.llama_target=factor(breakBestTies(data, pairs=TRUE), levels=data$algorithmNames))
       combns = combn(data$algorithmNames, 2)
     }
     
@@ -48,8 +48,8 @@ function(regressor=NULL, data=NULL, pre=function(x, y=NULL) { list(features=x) }
         trainpredictions = matrix(nrow=nrow(trf$features), ncol=ncol(combns))
         pairpredictions = matrix(nrow=nrow(tsf$features), ncol=ncol(combns))
         for (j in 1:ncol(combns)) {
-          values = data.frame(target=data$data[data$train[[i]],combns[1,j]] - data$data[data$train[[i]],combns[2,j]])
-          task = TaskRegr$new(id="regression", target="target", backend=cbind(values, trf$features))
+          values = data.frame(.llama_target=data$data[data$train[[i]],combns[1,j]] - data$data[data$train[[i]],combns[2,j]])
+          task = TaskRegr$new(id="regression", target = ".llama_target", backend=cbind(values, trf$features))
           #, fixup.data="quiet")
           model = regressor$clone(deep = TRUE)$train(task = task)
           if(!is.na(save.models)) {
@@ -64,7 +64,7 @@ function(regressor=NULL, data=NULL, pre=function(x, y=NULL) { list(features=x) }
         values = lapply(1:ncol(combns), function(j) {
           a1 = which(data$data[data$train[[i]], data$algos] == combns[1,j])
           a2 = which(data$data[data$train[[i]], data$algos] == combns[2,j])
-          trperf = data.frame(target=data$data[data$train[[i]], ][a1, data$performance] - data$data[data$train[[i]], ][a2, data$performance])
+          trperf = data.frame(.llama_target=data$data[data$train[[i]], ][a1, data$performance] - data$data[data$train[[i]], ][a2, data$performance])
           
           f1 = subset(data$data[data$train[[i]], ], data$data[data$train[[i]], data$algos] == combns[1,j])
           f2 = subset(data$data[data$train[[i]], ], data$data[data$train[[i]], data$algos] == combns[2,j])
@@ -89,7 +89,7 @@ function(regressor=NULL, data=NULL, pre=function(x, y=NULL) { list(features=x) }
         
         algo.pairs = rep(1:ncol(combns), each = nrow(values[[1]]$tsd))
         
-        task = TaskRegr$new(id="regression", target="target", backend=trf$features) 
+        task = TaskRegr$new(id="regression", target = ".llama_target", backend=trf$features) 
         #, fixup.data="quiet")
         model = regressor$clone(deep = TRUE)$train(task = task)
         
@@ -100,16 +100,16 @@ function(regressor=NULL, data=NULL, pre=function(x, y=NULL) { list(features=x) }
       }
       
       if(!is.null(combine)) {
-        trainBests = data.frame(target=factor(breakBestTies(data, i, pairs=TRUE), levels=data$performance))
+        trainBests = data.frame(.llama_target=factor(breakBestTies(data, i, pairs=TRUE), levels=data$performance))
         if("weights" %in% combine$properties && use.weights) {
           trw = abs(apply(trp, 1, max) - apply(trp, 1, min))
           data_df = cbind(trainBests, trf$features, data.frame(trainpredictions))
-          data_df$weights = trw
-          task = TaskClassif$new(id="regression", target="target", backend=data_df)
+          data_df$.llama_weights = trw
+          task = TaskClassif$new(id="regression", target = ".llama_target", backend=data_df)
           #, fixup.data="quiet", check.data=FALSE)
-          task$set_col_roles("weights",roles = "weights_learner")
+          task$set_col_roles(".llama_weights",roles = "weights_learner")
         } else {
-          task = TaskClassif$new(id="regression", target="target", backend=cbind(trainBests, trf$features, data.frame(trainpredictions)))
+          task = TaskClassif$new(id="regression", target = ".llama_target", backend=cbind(trainBests, trf$features, data.frame(trainpredictions)))
           #, fixup.data="quiet", check.data=FALSE)
         }
         
@@ -168,8 +168,8 @@ function(regressor=NULL, data=NULL, pre=function(x, y=NULL) { list(features=x) }
     fw = abs(apply(fp, 1, max) - apply(fp, 1, min))
     if(is.null(data$algorithmFeatures)) {
       models = lapply(1:ncol(combns), function(i) {
-        values = data.frame(target=data$data[[combns[1,i]]] - data$data[[combns[2,i]]])
-        task = TaskRegr$new(id="regression", target="target", backend=cbind(values, fs$features))
+        values = data.frame(.llama_target=data$data[[combns[1,i]]] - data$data[[combns[2,i]]])
+        task = TaskRegr$new(id="regression", target = ".llama_target", backend=cbind(values, fs$features))
         #, fixup.data="quiet")
         return(regressor$clone(deep = TRUE)$train(task = task))
       })
@@ -177,7 +177,7 @@ function(regressor=NULL, data=NULL, pre=function(x, y=NULL) { list(features=x) }
       values = lapply(1:ncol(combns), function(j) {
         a1 = which(data$data[[data$algos]] == combns[1,j])
         a2 = which(data$data[[data$algos]] == combns[2,j])
-        trperf = data.frame(target=data$data[a1, data$performance] - data$data[a2, data$performance])
+        trperf = data.frame(.llama_target=data$data[a1, data$performance] - data$data[a2, data$performance])
         
         f1 = subset(data$data, data$data[[data$algos]] == combns[1,j])
         f2 = subset(data$data, data$data[[data$algos]] == combns[2,j])
@@ -196,7 +196,7 @@ function(regressor=NULL, data=NULL, pre=function(x, y=NULL) { list(features=x) }
       
       algo.pairs = rep(1:ncol(combns), each = nrow(values[[1]]$fsd))
       
-      task = TaskRegr$new(id="regression", target="target", backend=fs$features)
+      task = TaskRegr$new(id="regression", target = ".llama_target", backend=fs$features)
       models = regressor$clone(deep = TRUE)$train(task = task)
     }
     
@@ -208,12 +208,12 @@ function(regressor=NULL, data=NULL, pre=function(x, y=NULL) { list(features=x) }
       
       if("weights" %in% combine$properties && use.weights) {
         data_df = cbind(totalBests, fs$features, data.frame(trainpredictions))
-        data_df$weights = fw
-        task = TaskClassif$new(id="regression", target="target", backend = data_df)
+        data_df$.llama_weights = fw
+        task = TaskClassif$new(id="regression", target = ".llama_target", backend = data_df)
         #, fixup.data="quiet", check.data=FALSE)
-        task$set_col_roles("weights", roles = "weights_learner")
+        task$set_col_roles(".llama_weights", roles = "weights_learner")
       } else {
-        task = TaskClassif$new(id="regression", target="target", backend=cbind(totalBests, fs$features, data.frame(trainpredictions)))
+        task = TaskClassif$new(id="regression", target = ".llama_target", backend=cbind(totalBests, fs$features, data.frame(trainpredictions)))
         #, fixup.data="quiet", check.data=FALSE)
       }
       combinedmodel = combine$clone(deep = TRUE)$train(task = task)
@@ -227,7 +227,7 @@ function(regressor=NULL, data=NULL, pre=function(x, y=NULL) { list(features=x) }
         values = lapply(1:ncol(combns), function(j) {
           a1 = which(x[[data$algos]] == combns[1,j])
           a2 = which(x[[data$algos]] == combns[2,j])
-          trperf = data.frame(target=x[a1, data$performance] - x[a2, data$performance])
+          trperf = data.frame(.llama_target=x[a1, data$performance] - x[a2, data$performance])
           
           f1 = subset(x, x[[data$algos]] == combns[1,j])
           f2 = subset(x, x[[data$algos]] == combns[2,j])

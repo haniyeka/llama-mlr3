@@ -15,7 +15,7 @@ function(classifier=NULL, data=NULL, pre=function(x, y=NULL) { list(features=x) 
         classifier = classifier[-which(names(classifier) == ".combine")]
     }
 
-    totalBests = data.frame(target=factor(breakBestTies(data), levels=data$performance))
+    totalBests = data.frame(.llama_target=factor(breakBestTies(data), levels=data$performance))
 
     predictions = rbind.fill(parallelMap(function(i) {
         trf = pre(data$data[data$train[[i]],][data$features])
@@ -27,17 +27,17 @@ function(classifier=NULL, data=NULL, pre=function(x, y=NULL) { list(features=x) 
         trainpredictions = list()
         ensemblepredictions = list()
         
-        trainBests = data.frame(target=factor(breakBestTies(data, i), levels=data$performance))
+        trainBests = data.frame(.llama_target=factor(breakBestTies(data, i), levels=data$performance))
         for(j in 1:length(classifier)) {
           if("weights" %in% classifier[[j]]$properties && use.weights) {
             data_df = data.frame(trainBests, trf$features)
-            data_df$weights = trw
-            task = TaskClassif$new(id = "classify", backend = data_df, target = "target")
-            task$set_col_roles("weights", roles = "weights_learner")
+            data_df$.llama_weights = trw
+            task = TaskClassif$new(id = "classify", backend = data_df, target = ".llama_target")
+            task$set_col_roles(".llama_weights", roles = "weights_learner")
           } else {
-            task = TaskClassif$new(id = "classify", backend = data.frame(trainBests, trf$features), target = "target")
+            task = TaskClassif$new(id = "classify", backend = data.frame(trainBests, trf$features), target = ".llama_target")
           }
-          if(length(unique(trainBests$target)) == 1) {
+          if(length(unique(trainBests$.llama_target)) == 1) {
             # one-class problem: always predict that class
             model = lrn("classif.featureless")$train(task)
           } else {
@@ -66,13 +66,13 @@ function(classifier=NULL, data=NULL, pre=function(x, y=NULL) { list(features=x) 
         if(inherits(combinator, "Learner")) {
           if("weights" %in% combinator$properties && use.weights) {
             data_df = data.frame(trainBests, trf$features, trainpredictions)
-            data_df$weights = trw
-            task = TaskClassif$new(id = "classify", backend = data_df, target = "target")
-            task$set_col_roles("weights", roles = "weights_learner")
+            data_df$.llama_weights = trw
+            task = TaskClassif$new(id = "classify", backend = data_df, target = ".llama_target")
+            task$set_col_roles(".llama_weights", roles = "weights_learner")
           } else {
-            task = TaskClassif$new(id = "classify", backend = data.frame(trainBests, trf$features, trainpredictions), target = "target")
+            task = TaskClassif$new(id = "classify", backend = data.frame(trainBests, trf$features, trainpredictions), target = ".llama_target")
           }
-          if(length(unique(trainBests$target)) == 1) {
+          if(length(unique(trainBests$.llama_target)) == 1) {
             # one-class problem: always predict that class
             combinedmodel = lrn("classif.featureless")$train(task = task)
           } else {
@@ -109,13 +109,13 @@ function(classifier=NULL, data=NULL, pre=function(x, y=NULL) { list(features=x) 
     models = lapply(1:length(classifier), function(i) {
       if("weights" %in% classifier[[i]]$properties && use.weights) {
         data_df = data.frame(totalBests, fs$features)
-        data_df$weights = fw
-        task = TaskClassif$new(id = "classify", backend = data_df, target = "target")
-        task$set_col_roles("weights", roles = "weights_learner")
+        data_df$.llama_weights = fw
+        task = TaskClassif$new(id = "classify", backend = data_df, target = ".llama_target")
+        task$set_col_roles(".llama_weights", roles = "weights_learner")
       } else {            
-        task = TaskClassif$new(id = "classify", backend = data.frame(totalBests, fs$features), target = "target")
+        task = TaskClassif$new(id = "classify", backend = data.frame(totalBests, fs$features), target = ".llama_target")
       }
-      if(length(unique(totalBests$target)) == 1) {
+      if(length(unique(totalBests$.llama_target)) == 1) {
         # one-class problem: always predict that class
         model = lrn("classif.featureless")$train(task = task)
       } else {
@@ -136,13 +136,13 @@ function(classifier=NULL, data=NULL, pre=function(x, y=NULL) { list(features=x) 
       }
       if("weights" %in% combinator$properties && use.weights) {
         data_df = data.frame(totalBests, fs$features, trainpredictions)
-        data_df$weights = fw
-        task = TaskClassif$new(id = "classify", backend = data_df, target = "target")
-        task$set_col_roles("weights", roles = "weights_learner")
+        data_df$.llama_weights = fw
+        task = TaskClassif$new(id = "classify", backend = data_df, target = ".llama_target")
+        task$set_col_roles(".llama_weights", roles = "weights_learner")
       } else {
-        task = TaskClassif$new(id="classify", target="target", backend = data.frame(totalBests, fs$features, trainpredictions))
+        task = TaskClassif$new(id="classify", target = ".llama_target", backend = data.frame(totalBests, fs$features, trainpredictions))
       }
-      if(length(unique(totalBests$target)) == 1) {
+      if(length(unique(totalBests$.llama_target)) == 1) {
         # one-class problem: always predict that class
         combinedmodel = lrn("classif.featureless")$train(task = task)
       } else {

@@ -14,9 +14,9 @@ function(regressor=NULL, data=NULL, pre=function(x, y=NULL) { list(features=x) }
     worstScore = if(data$minimize) { Inf } else { -Inf }
     
     if(is.null(data$algorithmFeatures)) {
-        totalBests = data.frame(target=factor(breakBestTies(data), levels=data$performance))
+        totalBests = data.frame(.llama_target=factor(breakBestTies(data), levels=data$performance))
     } else {
-        totalBests = data.frame(target=factor(breakBestTies(data), levels=data$algorithmNames))
+        totalBests = data.frame(.llama_target=factor(breakBestTies(data), levels=data$algorithmNames))
     }
     
     predictions = rbind.fill(parallelMap(function(i) {
@@ -55,7 +55,7 @@ function(regressor=NULL, data=NULL, pre=function(x, y=NULL) { list(features=x) }
         }
         if(is.null(data$algorithmFeatures)) {
             for (j in 1:length(data$performance)) {
-                task = TaskRegr$new(id="regression", target="target", backend= cbind(data.frame(target=data$data[data$train[[i]],data$performance[j]]), trf$features))
+                task = TaskRegr$new(id="regression", target = ".llama_target", backend= cbind(data.frame(.llama_target=data$data[data$train[[i]],data$performance[j]]), trf$features))
                 model = regressor$clone(deep = TRUE)$train(task = task)
                 if(!is.na(save.models)) {
                     saveRDS(list(model=model, train.data=task, test.data=tsf$features), file = paste(save.models, regressor$id, data$performance[[j]], i, "rds", sep="."))
@@ -74,7 +74,7 @@ function(regressor=NULL, data=NULL, pre=function(x, y=NULL) { list(features=x) }
             target = arrange(target, target[[data$algos]])
             target[[data$algos]] = NULL
             target = unname(unlist(target))
-            task = TaskRegr$new(id="regression", target="target", backend=cbind(data.frame(target=target, trf$features)))
+            task = TaskRegr$new(id="regression", target = ".llama_target", backend=cbind(data.frame(.llama_target=target, trf$features)))
             model = regressor$clone(deep = TRUE)$train(task = task)
             if(!is.na(save.models)) {
                 saveRDS(list(model=model, train.data=task, test.data=tsf$features), file = paste(save.models, regressor$id, i, "rds", sep="."))
@@ -88,15 +88,15 @@ function(regressor=NULL, data=NULL, pre=function(x, y=NULL) { list(features=x) }
         if(!is.null(combine)) {
             colnames(trainpredictions) = data$performance
             if(regressor$predict_type == "se") colnames(trainpredictionsSE) = data$performance
-            trainBests = data.frame(target=factor(breakBestTies(data, i), levels=data$performance))
+            trainBests = data.frame(.llama_target=factor(breakBestTies(data, i), levels=data$performance))
             if("weights" %in% combine$properties && use.weights) {
                 trw = abs(apply(trp, 1, max) - apply(trp, 1, min))
                 data_df = cbind(trainBests, trf$features, data.frame(expand(trainpredictions)))
-                data_df$weights = trw
-                task = TaskClassif$new(id="regression", target="target", backend = data_df)
-                task$set_col_roles("weights", roles = "weights_learner")
+                data_df$.llama_weights = trw
+                task = TaskClassif$new(id="regression", target = ".llama_target", backend = data_df)
+                task$set_col_roles(".llama_weights", roles = "weights_learner")
             } else {
-                task = TaskClassif$new(id="regression", target="target", backend = cbind(trainBests, trf$features, data.frame(expand(trainpredictions))))
+                task = TaskClassif$new(id="regression", target = ".llama_target", backend = cbind(trainBests, trf$features, data.frame(expand(trainpredictions))))
             }
             combinedmodel = combine$clone(deep = TRUE)$train(task = task)
             if(!is.na(save.models)) {
@@ -162,7 +162,7 @@ function(regressor=NULL, data=NULL, pre=function(x, y=NULL) { list(features=x) }
     fw = abs(apply(fp, 1, max) - apply(fp, 1, min))
     if(is.null(data$algorithmFeatures)) {
       models = lapply(1:length(data$performance), function(i) {
-        task = TaskRegr$new(id="regression", target="target", backend=cbind(data.frame(target=data$data[[data$performance[i]]]), fs$features))
+        task = TaskRegr$new(id="regression", target = ".llama_target", backend=cbind(data.frame(.llama_target=data$data[[data$performance[i]]]), fs$features))
         return(regressor$clone(deep = TRUE)$train(task = task))
       })
     } else {
@@ -170,7 +170,7 @@ function(regressor=NULL, data=NULL, pre=function(x, y=NULL) { list(features=x) }
         target = arrange(target, target[[data$algos]])
         target[[data$algos]] = NULL
         target = unname(unlist(target))
-        task = TaskRegr$new(id="regression", target="target", backend=cbind(data.frame(target=target, fs$features)))
+        task = TaskRegr$new(id="regression", target = ".llama_target", backend=cbind(data.frame(.llama_target=target, fs$features)))
         models = regressor$clone(deep = TRUE)$train(task = task)
     }
     
@@ -191,11 +191,11 @@ function(regressor=NULL, data=NULL, pre=function(x, y=NULL) { list(features=x) }
         
         if("weights" %in% combine$properties && use.weights) {
             data_df = cbind(totalBests, fs$features, data.frame(expand(trainpredictions)))
-            data_df$weights = fw
-            task = TaskClassif$new(id="regression", target="target", backend = data_df)
-            task$set_col_roles("weights", roles = "weights_learner")
+            data_df$.llama_weights = fw
+            task = TaskClassif$new(id="regression", target = ".llama_target", backend = data_df)
+            task$set_col_roles(".llama_weights", roles = "weights_learner")
         } else {
-            task = TaskClassif$new(id="regression", target="target", backend = cbind(totalBests, fs$features, data.frame(expand(trainpredictions))))
+            task = TaskClassif$new(id="regression", target = ".llama_target", backend = cbind(totalBests, fs$features, data.frame(expand(trainpredictions))))
         }
         combinedmodel = combine$clone(deep = TRUE)$train(task = task)
     }
