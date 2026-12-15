@@ -189,8 +189,8 @@ test_that("perfScatterPlot", {
 test_that("tune", {
     skip.expensive()
 
-    ps = makeParamSet(makeIntegerParam("M", lower = 1, upper = 100))
-    design = generateRandomDesign(10, ps)
+    ps = paradox::ps(M = paradox::p_int(lower = 1, upper = 100))
+    design = as.data.frame(paradox::generate_design_random(ps, 10)$data)
     res = tuneModel(folds, classify, lrn("classif.J48"), design, parscores, nfolds = 3L, quiet = TRUE)
 
     expect_equal(class(res), "llama.model")

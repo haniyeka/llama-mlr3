@@ -1,6 +1,6 @@
 test_that("tuneModel tunes", {
-    ps = makeParamSet(makeIntegerLearnerParam("num.trees", lower = 1, upper = 20))
-    design = generateRandomDesign(10, ps)
+    ps = paradox::ps(num.trees = paradox::p_int(lower = 1, upper = 20))
+    design = as.data.frame(paradox::generate_design_random(ps, 10)$data)
     res = tuneModel(ldf = d, llama.fun = classify, learner = tuningtestclassifier, design = design, metric = misclassificationPenalties, nfolds = 2L, quiet = TRUE)
 
     expect_equal(class(res), "llama.model")

@@ -16,7 +16,7 @@ tuneModel(ldf, llama.fun, learner, design, metric = parscores, nfolds = 10L,
   \item{llama.fun}{the LLAMA model building function.}
   \item{learner}{the mlr3 learner to use.}
   \item{design}{the data frame denoting the parameter values to try. Can be
-    produced with the \code{ParamHelpers} package. See examples.}
+    produced with the \code{paradox} package. See examples.}
   \item{metric}{the metric used to evaluate the model. Can be one of
     \code{misclassificationPenalties}, \code{parscores} or \code{successes}.}
   \item{nfolds}{the number of folds. Defaults to 10. If -1 is given,
@@ -73,14 +73,13 @@ Bernd Bischl, Lars Kotthoff
 }
 \examples{
 if(Sys.getenv("RUN_EXPENSIVE") == "true") {
-library(ParamHelpers)
 data(satsolvers)
 
 learner = lrn("classif.J48")
 # parameter set for J48
-ps = makeParamSet(makeIntegerParam("M", lower = 1, upper = 100))
+ps = paradox::ps(M = paradox::p_int(lower = 1, upper = 100))
 # generate 10 random parameter sets
-design = generateRandomDesign(10, ps)
+design = as.data.frame(paradox::generate_design_random(ps, 10)$data)
 # tune with respect to PAR10 score (default) with 10 outer and inner folds
 # (default)
 res = tuneModel(satsolvers, classify, learner, design)
