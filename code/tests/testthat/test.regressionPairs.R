@@ -94,7 +94,9 @@ test_that("regressionPairs works with three algorithms", {
   expect_equal(unique(preds$id), 1:10)
   by(preds, preds$id, function(ss) {
     expect_equal(ss$algorithm, factor(c("b", "c", "d")))
-    expect_equal(ss$score, c(1, 0, -1.0))
+    # same as the stored predictions (the old c(1, 0, -1) came from every
+    # pair model being the last-trained one)
+    expect_equal(ss$score, c(0.5, 0.5, -1.0))
   })
   
   # same test with algorithm features

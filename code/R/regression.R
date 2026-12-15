@@ -56,7 +56,7 @@ function(regressor=NULL, data=NULL, pre=function(x, y=NULL) { list(features=x) }
         if(is.null(data$algorithmFeatures)) {
             for (j in 1:length(data$performance)) {
                 task = TaskRegr$new(id="regression", target="target", backend= cbind(data.frame(target=data$data[data$train[[i]],data$performance[j]]), trf$features))
-                model = regressor$train(task = task)
+                model = regressor$clone(deep = TRUE)$train(task = task)
                 if(!is.na(save.models)) {
                     saveRDS(list(model=model, train.data=task, test.data=tsf$features), file = paste(save.models, regressor$id, data$performance[[j]], i, "rds", sep="."))
                 }
@@ -75,7 +75,7 @@ function(regressor=NULL, data=NULL, pre=function(x, y=NULL) { list(features=x) }
             target[[data$algos]] = NULL
             target = unname(unlist(target))
             task = TaskRegr$new(id="regression", target="target", backend=cbind(data.frame(target=target, trf$features)))
-            model = regressor$train(task = task)
+            model = regressor$clone(deep = TRUE)$train(task = task)
             if(!is.na(save.models)) {
                 saveRDS(list(model=model, train.data=task, test.data=tsf$features), file = paste(save.models, regressor$id, i, "rds", sep="."))
             }
@@ -98,7 +98,7 @@ function(regressor=NULL, data=NULL, pre=function(x, y=NULL) { list(features=x) }
             } else {
                 task = TaskClassif$new(id="regression", target="target", backend = cbind(trainBests, trf$features, data.frame(expand(trainpredictions))))
             }
-            combinedmodel = combine$train(task = task)
+            combinedmodel = combine$clone(deep = TRUE)$train(task = task)
             if(!is.na(save.models)) {
                 saveRDS(list(model=combinedmodel, train.data=task, test.data=cbind(tsf$features, data.frame(expand(performancePredictions)))), file = paste(save.models, combine$id, "combined", i, "rds", sep="."))
             }
@@ -163,7 +163,7 @@ function(regressor=NULL, data=NULL, pre=function(x, y=NULL) { list(features=x) }
     if(is.null(data$algorithmFeatures)) {
       models = lapply(1:length(data$performance), function(i) {
         task = TaskRegr$new(id="regression", target="target", backend=cbind(data.frame(target=data$data[[data$performance[i]]]), fs$features))
-        return(regressor$train(task = task)$clone(deep = TRUE))
+        return(regressor$clone(deep = TRUE)$train(task = task))
       })
     } else {
         target = data$data[c(data$performance, data$algos)]
@@ -171,7 +171,7 @@ function(regressor=NULL, data=NULL, pre=function(x, y=NULL) { list(features=x) }
         target[[data$algos]] = NULL
         target = unname(unlist(target))
         task = TaskRegr$new(id="regression", target="target", backend=cbind(data.frame(target=target, fs$features)))
-        models = regressor$train(task = task)
+        models = regressor$clone(deep = TRUE)$train(task = task)
     }
     
     if(!is.null(combine)) {
@@ -197,7 +197,7 @@ function(regressor=NULL, data=NULL, pre=function(x, y=NULL) { list(features=x) }
         } else {
             task = TaskClassif$new(id="regression", target="target", backend = cbind(totalBests, fs$features, data.frame(expand(trainpredictions))))
         }
-        combinedmodel = combine$train(task = task)
+        combinedmodel = combine$clone(deep = TRUE)$train(task = task)
     }
     
     predictor = function(x) {

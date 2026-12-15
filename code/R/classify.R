@@ -41,7 +41,7 @@ function(classifier=NULL, data=NULL, pre=function(x, y=NULL) { list(features=x) 
             # one-class problem
             model = constantClassifier$train(task)
           } else {
-            model = classifier[[j]]$train(task)
+            model = classifier[[j]]$clone(deep = TRUE)$train(task)
           }
           if(!is.na(save.models)) {
             saveRDS(list(model=model, train.data=task, test.data=tsf$features), file = paste(save.models, classifier[[j]]$id, i, "rds", sep="."))
@@ -76,7 +76,7 @@ function(classifier=NULL, data=NULL, pre=function(x, y=NULL) { list(features=x) 
             # one-class problem
             combinedmodel = constantClassifier$train(task = task)
           } else {
-            combinedmodel = combinator$train(task = task)
+            combinedmodel = combinator$clone(deep = TRUE)$train(task = task)
           }
           if(!is.na(save.models)) {
             saveRDS(list(model=combinedmodel, train.data=task, test.data=data.frame(tsf$features, ensemblepredictions)), file = paste(save.models, combinator$id, "combined", i, "rds", sep="."))
@@ -119,7 +119,7 @@ function(classifier=NULL, data=NULL, pre=function(x, y=NULL) { list(features=x) 
         # one-class problem
         model = constantClassifier$train(task = task)
       } else {
-        model = classifier[[i]]$train(task = task)
+        model = classifier[[i]]$clone(deep = TRUE)$train(task = task)
       }
       return(model)
     })
@@ -146,7 +146,7 @@ function(classifier=NULL, data=NULL, pre=function(x, y=NULL) { list(features=x) 
         # one-class problem
         combinedmodel = constantClassifier$train(task = task)
       } else {
-        combinedmodel = combinator$train(task = task)
+        combinedmodel = combinator$clone(deep = TRUE)$train(task = task)
       }
     }
     

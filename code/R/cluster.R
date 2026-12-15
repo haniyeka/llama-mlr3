@@ -41,7 +41,7 @@ function(clusterer=NULL, data=NULL, bestBy="performance", pre=function(x, y=NULL
       ensemblepredictions = list()
       for(j in 1:length(clusterer)) {
         task = TaskClust$new(id="clustering", backend = trf$features)
-        model = clusterer[[j]]$train(task=task)
+        model = clusterer[[j]]$clone(deep = TRUE)$train(task=task)
         if(!is.na(save.models)) {
           saveRDS(list(model=model, train.data=task, test.data=tsf$features), file = paste(save.models, clusterer[[j]]$id, i, "rds", sep="."))
         }
@@ -75,7 +75,7 @@ function(clusterer=NULL, data=NULL, bestBy="performance", pre=function(x, y=NULL
       if(inherits(combinator, "Learner")) {
         trainBests = data.frame(target=factor(breakBestTies(data, i), levels=data$performance))
         task = TaskClassif$new(id="cluster", target="target", backend=cbind(trainBests, trf$features, data.frame(trainpredictions)))
-        combinedmodel = combinator$train(task=task)
+        combinedmodel = combinator$clone(deep = TRUE)$train(task=task)
         if(!is.na(save.models)) {
           saveRDS(list(model=combinedmodel, train.data=task, test.data=cbind(tsf$features, data.frame(featureData))), file = paste(save.models, combinator$id, "combined", i, "rds", sep="."))
         }
@@ -112,7 +112,7 @@ function(clusterer=NULL, data=NULL, bestBy="performance", pre=function(x, y=NULL
     fs = pre(data$data[data$features])
     models = lapply(1:length(clusterer), function(i) {
       task = TaskClust$new(id="clustering", backend=fs$features)
-      model = clusterer[[i]]$train(task=task)
+      model = clusterer[[i]]$clone(deep = TRUE)$train(task=task)
       clusters = model$predict_newdata(newdata=fs$features)$partition
       best = by(data$data, clusters, bestfun)
       return(function(newdata) {
@@ -133,7 +133,7 @@ function(clusterer=NULL, data=NULL, bestBy="performance", pre=function(x, y=NULL
         trainpredictions[,j] = factor(sapply(models[[j]](fs$features), function(x) { x[1,1] }))
       }
       totalBests = data.frame(target=factor(breakBestTies(data), levels=data$performance))
-      combinedmodel = combinator$train(task=TaskClassif$new(id="cluster", target="target", backend=cbind(totalBests, fs$features, data.frame(trainpredictions))))
+      combinedmodel = combinator$clone(deep = TRUE)$train(task=TaskClassif$new(id="cluster", target="target", backend=cbind(totalBests, fs$features, data.frame(trainpredictions))))
     }
     
     predictor = function(x) {
