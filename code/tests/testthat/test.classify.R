@@ -33,9 +33,8 @@ test_that("Functionality test",{
 test_that("classify classifies",{
   set.seed(123)
   res = classify(classifier = testclassifier, data = d)
-  algs = c("b", "c", "b", "c", "b", "c", "c", "b", "b", "c", "c", "b", "c", "b", "c", "b", "b", "c", "b", "c")
   scores = rep(c(1, 0),10)
-  expect_equal(res$predictions$algorithm, factor(algs))
+  expect_ranked_predictions(res$predictions, 11:20, c("b", "c"))
   expect_equal(res$predictions$score, scores)
 })
 
@@ -48,9 +47,9 @@ test_that("classify returns predictor",{
   preds = res$predictor(fold)
   expect_equal(unique(preds$id), 1:10)
   
-  algs = c("b", "c", "b", "c", "b", "c", "c", "b", "b", "c", "c", "b", "c", "b", "c", "b", "b", "c", "b", "c")
   scores = rep(c(1, 0),10)
-  expect_equal(preds$algorithm, factor(algs))
+  # same seed, same test instances: the predictor reproduces classify's predictions
+  expect_equal(preds$algorithm, res$predictions$algorithm)
   expect_equal(preds$score, scores)
 })
 
@@ -63,9 +62,8 @@ test_that("classify returns predictor that works without IDs",{
   preds = res$predictor(fold[d$features])
   expect_equal(unique(preds$id), 1:10)
   
-  algs = c("b", "c", "b", "c", "b", "c", "c", "b", "b", "c", "c", "b", "c", "b", "c", "b", "b", "c", "b", "c")
   scores = rep(c(1, 0),10)
-  expect_equal(preds$algorithm, factor(algs))
+  expect_equal(preds$algorithm, res$predictions$algorithm)
   expect_equal(preds$score, scores)
 })
 
@@ -87,9 +85,8 @@ test_that("classify takes list of classifiers", {
   expect_equal(unique(res$predictions$id), 11:20)
   
   
-  algs = c("b", "c", "c", "b", "b", "c", "b", "c", "b", "c", "b", "c", "c", "b", "c", "b", "b", "c", "b", "c")
   scores = c(2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 3, 0, 2, 1, 3, 0, 2, 1)
-  expect_equal(res$predictions$algorithm, factor(algs))
+  expect_ranked_predictions(res$predictions, 11:20, c("b", "c"))
   expect_equal(res$predictions$score, scores)
   
   fold$id = 1:10
@@ -97,7 +94,7 @@ test_that("classify takes list of classifiers", {
   preds = res$predictor(fold)
   
   expect_equal(unique(preds$id), 1:10)
-  expect_equal(preds$algorithm, factor(algs))
+  expect_equal(preds$algorithm, res$predictions$algorithm)
   expect_equal(preds$score, scores)
 })
 

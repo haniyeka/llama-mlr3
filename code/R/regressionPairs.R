@@ -107,7 +107,7 @@ function(regressor=NULL, data=NULL, pre=function(x, y=NULL) { list(features=x) }
           data_df$weights = trw
           task = TaskClassif$new(id="regression", target="target", backend=data_df)
           #, fixup.data="quiet", check.data=FALSE)
-          task$set_col_roles("weights",roles="weight")
+          task$set_col_roles("weights",roles = "weights_learner")
         } else {
           task = TaskClassif$new(id="regression", target="target", backend=cbind(trainBests, trf$features, data.frame(trainpredictions)))
           #, fixup.data="quiet", check.data=FALSE)
@@ -211,7 +211,7 @@ function(regressor=NULL, data=NULL, pre=function(x, y=NULL) { list(features=x) }
         data_df$weights = fw
         task = TaskClassif$new(id="regression", target="target", backend = data_df)
         #, fixup.data="quiet", check.data=FALSE)
-        task$set_col_roles("weights", roles="weight")
+        task$set_col_roles("weights", roles = "weights_learner")
       } else {
         task = TaskClassif$new(id="regression", target="target", backend=cbind(totalBests, fs$features, data.frame(trainpredictions)))
         #, fixup.data="quiet", check.data=FALSE)

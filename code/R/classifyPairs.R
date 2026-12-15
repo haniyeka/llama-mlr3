@@ -37,7 +37,7 @@ function(classifier=NULL, data=NULL, pre=function(x, y=NULL) { list(features=x) 
                 data_df$weights = trw
                 task = TaskClassif$new(id="classifyPairs", target="target", backend = data_df)
                 #, fixup.data="quiet", check.data=FALSE
-                task$set_col_roles("weights", roles = "weight")
+                task$set_col_roles("weights", roles = "weights_learner")
             } else {
                 task = TaskClassif$new(id="classifyPairs", target="target", backend = data.frame(labels, trf$features))
                 #, fixup.data="quiet", check.data=FALSE
@@ -77,7 +77,7 @@ function(classifier=NULL, data=NULL, pre=function(x, y=NULL) { list(features=x) 
                 data_df$weights = trw
                 task = TaskClassif$new(id="classifyPairs", target="target", backend = data_df)
                                        #, fixup.data="quiet", check.data=FALSE)
-                task$set_col_roles("weights", roles = "weight")
+                task$set_col_roles("weights", roles = "weights_learner")
             } else {
                 task = TaskClassif$new(id="classifyPairs", target="target", backend = data.frame(trainBests, trf$features, trainpredictions))
                                        #, fixup.data="quiet", check.data=FALSE)
@@ -133,7 +133,7 @@ function(classifier=NULL, data=NULL, pre=function(x, y=NULL) { list(features=x) 
             data_df$weights = abs(data$data[[combns[1,i]]] - data$data[[combns[2,i]]])
             task = TaskClassif$new(id="classifyPairs", target="target", backend = data_df)
             #, fixup.data="quiet", check.data=FALSE)
-            task$set_col_roles("weights", roles = "weight")
+            task$set_col_roles("weights", roles = "weights_learner")
         } else {
             task = TaskClassif$new(id="classifyPairs", target="target", backend = data.frame(labels, fs$features))
             #, fixup.data="quiet", check.data=FALSE)
@@ -163,7 +163,7 @@ function(classifier=NULL, data=NULL, pre=function(x, y=NULL) { list(features=x) 
             data_df$weights = fw
             task = TaskClassif$new(id="classifyPairs", target="target", backend = data_df)
             #, fixup.data="quiet", check.data=FALSE)
-            task$set_col_roles("weights", roles = "weight")
+            task$set_col_roles("weights", roles = "weights_learner")
         } else {
             task = TaskClassif$new(id="classifyPairs", target="target", backend = data.frame(totalBests, fs$features, trainpredictions))
             #, fixup.data="quiet", check.data=FALSE)

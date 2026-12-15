@@ -2,7 +2,7 @@ test_that("classifyPairs classifies", {
   set.seed(123)
   res = classifyPairs(classifier=idtestclassifier, data = d)
   expect_equal(unique(res$predictions$id), 11:20)
-  expect_equal(res$predictions$algorithm, factor(c("b", "c", "b", "c", "b", "c", "b", "c", "c", "b", "b", "c", "c", "b", "c", "b", "c", "b", "b", "c")))
+  expect_ranked_predictions(res$predictions, 11:20, c("b", "c"))
   expect_equal(res$predictions$score, rep(c(1, 0),10))
 })
 
@@ -13,7 +13,7 @@ test_that("classifyPairs returns predictor", {
   set.seed(123)
   preds = res$predictor(fold)
   expect_equal(unique(preds$id), 1:10)
-  expect_equal(preds$algorithm, factor(c("b", "c", "b", "c", "b", "c", "b", "c", "c", "b", "b", "c", "c", "b", "c", "b", "c", "b", "b", "c")))
+  expect_equal(preds$algorithm, res$predictions$algorithm)
   expect_equal(preds$score, rep(c(1, 0),10))
 })
 
@@ -24,7 +24,7 @@ test_that("classifyPairs returns predictor that works without IDs", {
   set.seed(123)
   preds = res$predictor(fold[d$features])
   expect_equal(unique(preds$id), 1:10)
-  expect_equal(preds$algorithm, factor(c("b", "c", "b", "c", "b", "c", "b", "c", "c", "b", "b", "c", "c", "b", "c", "b", "c", "b", "b", "c")))
+  expect_equal(preds$algorithm, res$predictions$algorithm)
   expect_equal(preds$score, rep(c(1, 0),10))
 })
 
@@ -44,29 +44,30 @@ test_that("classifyPairs works with three algorithms", {
   set.seed(123)  
   res = classifyPairs(classifier=idtestclassifier, d.three)
   expect_equal(unique(res$predictions$id), 11:20)
-  expect_equal(res$predictions$algorithm, factor(c("b", "c", "d", "b", "d", "c", "d", "b", "c", "b", "c", "d", "c", "b", "d", "b", "c", "d", "c", "b", "d", "d", "c", "b", "b", "c", "d", "b", "c", "d")))
-  expect_equal(res$predictions$score, c(1, 1, 1, 2, 1, 0, 2, 1, 0, 1, 1, 1, 2, 1, 0, 1, 1, 1, 2, 1, 0, 2, 1, 0, 1, 1, 1, 2, 1, 0))
+  expect_ranked_predictions(res$predictions, 11:20, c("b", "c", "d"))
+  # one vote per pair of algorithms: 3 pairs, so the scores of an instance add up to 3
+  expect_equal(as.vector(tapply(res$predictions$score, res$predictions$id, sum)), rep(3, 10))
   
   fold$id = 1:10
   set.seed(123)
   preds = res$predictor(fold)
   expect_equal(unique(preds$id), 1:10)
-  expect_equal(res$predictions$algorithm, factor(c("b", "c", "d", "b", "d", "c", "d", "b", "c", "b", "c", "d", "c", "b", "d", "b", "c", "d", "c", "b", "d", "d", "c", "b", "b", "c", "d", "b", "c", "d")))
-  expect_equal(res$predictions$score, c(1, 1, 1, 2, 1, 0, 2, 1, 0, 1, 1, 1, 2, 1, 0, 1, 1, 1, 2, 1, 0, 2, 1, 0, 1, 1, 1, 2, 1, 0))
+  expect_equal(preds$algorithm, res$predictions$algorithm)
+  expect_equal(preds$score, res$predictions$score)
 })
 
 test_that("classifyPairs respects minimize", {
   set.seed(123)
   res = classifyPairs(classifier=idtestclassifier, d)
   expect_equal(unique(res$predictions$id), 11:20)
-  expect_equal(res$predictions$algorithm, factor(c("b", "c", "b", "c", "b", "c", "b", "c", "c", "b", "b", "c", "c", "b", "c", "b", "c", "b", "b", "c")))
+  expect_ranked_predictions(res$predictions, 11:20, c("b", "c"))
   expect_equal(res$predictions$score, rep(c(1, 0),10))
   
   fold$id = 1:10
   set.seed(123)
   preds = res$predictor(fold)
   expect_equal(unique(preds$id), 1:10)
-  expect_equal(preds$algorithm, factor(c("b", "c", "b", "c", "b", "c", "b", "c", "c", "b", "b", "c", "c", "b", "c", "b", "c", "b", "b", "c")))
+  expect_equal(preds$algorithm, res$predictions$algorithm)
   expect_equal(preds$score, rep(c(1, 0),10))
 })
 

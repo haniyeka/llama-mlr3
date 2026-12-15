@@ -33,7 +33,7 @@ function(classifier=NULL, data=NULL, pre=function(x, y=NULL) { list(features=x) 
             data_df = data.frame(trainBests, trf$features)
             data_df$weights = trw
             task = TaskClassif$new(id = "classify", backend = data_df, target = "target")
-            task$set_col_roles("weights", roles = "weight")
+            task$set_col_roles("weights", roles = "weights_learner")
           } else {
             task = TaskClassif$new(id = "classify", backend = data.frame(trainBests, trf$features), target = "target")
           }
@@ -68,7 +68,7 @@ function(classifier=NULL, data=NULL, pre=function(x, y=NULL) { list(features=x) 
             data_df = data.frame(trainBests, trf$features, trainpredictions)
             data_df$weights = trw
             task = TaskClassif$new(id = "classify", backend = data_df, target = "target")
-            task$set_col_roles("weights", roles = "weight")
+            task$set_col_roles("weights", roles = "weights_learner")
           } else {
             task = TaskClassif$new(id = "classify", backend = data.frame(trainBests, trf$features, trainpredictions), target = "target")
           }
@@ -111,7 +111,7 @@ function(classifier=NULL, data=NULL, pre=function(x, y=NULL) { list(features=x) 
         data_df = data.frame(totalBests, fs$features)
         data_df$weights = fw
         task = TaskClassif$new(id = "classify", backend = data_df, target = "target")
-        task$set_col_roles("weights", roles = "weight")
+        task$set_col_roles("weights", roles = "weights_learner")
       } else {            
         task = TaskClassif$new(id = "classify", backend = data.frame(totalBests, fs$features), target = "target")
       }
@@ -138,7 +138,7 @@ function(classifier=NULL, data=NULL, pre=function(x, y=NULL) { list(features=x) 
         data_df = data.frame(totalBests, fs$features, trainpredictions)
         data_df$weights = fw
         task = TaskClassif$new(id = "classify", backend = data_df, target = "target")
-        task$set_col_roles("weights", roles = "weight")
+        task$set_col_roles("weights", roles = "weights_learner")
       } else {
         task = TaskClassif$new(id="classify", target="target", backend = data.frame(totalBests, fs$features, trainpredictions))
       }
