@@ -17,8 +17,8 @@ on:
         type: string
 
   push:
-    branches: [ci-docker]
-  #   branches: [main]
+  #  branches: [ci-docker]
+    branches: [main]
 
 permissions:
   contents: read
