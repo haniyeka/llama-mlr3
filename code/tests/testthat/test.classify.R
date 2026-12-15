@@ -191,3 +191,20 @@ test_that("classify ensemble does majority voting by default", {
 #   })
 # })
 
+
+test_that("classify gives weights to the combiner only if the combiner supports them", {
+  # the per-fold combiner task is saved with save.models; its weights role
+  # shows whether weights were given
+  combiner_weights = function(classifiers, combiner) {
+    prefix = file.path(tempfile(), "m")
+    dir.create(dirname(prefix))
+    on.exit(unlink(dirname(prefix), recursive = TRUE))
+    classify(classifier = c(classifiers, .combine = combiner), data = d, save.models = prefix)
+    saved = readRDS(paste(prefix, combiner$id, "combined", 1, "rds", sep = "."))
+    length(saved$train.data$col_roles$weights_learner) > 0
+  }
+  # base learners without weights, combiner with weights
+  expect_true(combiner_weights(list(foo, foo), testclassifier))
+  # base learners with weights, combiner without weights
+  expect_false(combiner_weights(list(testclassifier, testclassifier), othertestclassifier))
+})

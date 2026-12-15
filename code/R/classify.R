@@ -64,7 +64,7 @@ function(classifier=NULL, data=NULL, pre=function(x, y=NULL) { list(features=x) 
           }
         }
         if(inherits(combinator, "Learner")) {
-          if("weights" %in% classifier[[j]]$properties && use.weights) {
+          if("weights" %in% combinator$properties && use.weights) {
             data_df = data.frame(trainBests, trf$features, trainpredictions)
             data_df$weights = trw
             task = TaskClassif$new(id = "classify", backend = data_df, target = "target")
