@@ -74,18 +74,18 @@ function(clusterer=NULL, data=NULL, bestBy="performance", pre=function(x, y=NULL
       }
       if(inherits(combinator, "Learner")) {
         trainBests = data.frame(.llama_target=factor(breakBestTies(data, i), levels=data$performance))
-        task = TaskClassif$new(id="cluster", target = ".llama_target", backend=cbind(trainBests, trf$features, data.frame(trainpredictions)))
+        task = TaskClassif$new(id="cluster", target = ".llama_target", backend=cbind(trainBests, trf$features, combinerColumns(trainpredictions)))
         combinedmodel = combinator$clone(deep = TRUE)$train(task=task)
-        if(!is.na(save.models)) {
-          saveRDS(list(model=combinedmodel, train.data=task, test.data=cbind(tsf$features, data.frame(featureData))), file = paste(save.models, combinator$id, "combined", i, "rds", sep="."))
-        }
         featureData = matrix(nrow=nrow(tsf$features), ncol=length(clusterer))
         for(k in 1:nrow(featureData)) {
           for(j in 1:ncol(featureData)) {
             featureData[k,j] = ensemblepredictions[[j]][[k]][1,1]
           }
         }
-        preds = combinedmodel$predict_newdata(newdata=cbind(tsf$features, data.frame(featureData)))$response
+        if(!is.na(save.models)) {
+          saveRDS(list(model=combinedmodel, train.data=task, test.data=cbind(tsf$features, combinerColumns(featureData))), file = paste(save.models, combinator$id, "combined", i, "rds", sep="."))
+        }
+        preds = combinedmodel$predict_newdata(newdata=cbind(tsf$features, combinerColumns(featureData)))$response
         combinedpredictions = rbind.fill(lapply(1:length(preds), function(j) {
           if(all(is.na(preds[j,drop=F]))) {
             data.frame(ids[j,,drop=F], algorithm=factor(NA), score=worstScore, iteration=i, row.names = NULL)
@@ -133,7 +133,7 @@ function(clusterer=NULL, data=NULL, bestBy="performance", pre=function(x, y=NULL
         trainpredictions[,j] = factor(sapply(models[[j]](fs$features), function(x) { x[1,1] }))
       }
       totalBests = data.frame(.llama_target=factor(breakBestTies(data), levels=data$performance))
-      combinedmodel = combinator$clone(deep = TRUE)$train(task=TaskClassif$new(id="cluster", target = ".llama_target", backend=cbind(totalBests, fs$features, data.frame(trainpredictions))))
+      combinedmodel = combinator$clone(deep = TRUE)$train(task=TaskClassif$new(id="cluster", target = ".llama_target", backend=cbind(totalBests, fs$features, combinerColumns(trainpredictions))))
     }
     
     predictor = function(x) {
@@ -154,7 +154,7 @@ function(clusterer=NULL, data=NULL, bestBy="performance", pre=function(x, y=NULL
             featureData[k,j] = ensemblepredictions[[j]][[k]][1,1]
           }
         }
-        preds = combinedmodel$predict_newdata(newdata=cbind(tsf$features, data.frame(featureData)))$response
+        preds = combinedmodel$predict_newdata(newdata=cbind(tsf$features, combinerColumns(featureData)))$response
         combinedpredictions = rbind.fill(lapply(1:length(preds), function(j) {
           if(all(is.na(preds[j,drop=F]))) {
             data.frame(ids[j,,drop=F], algorithm=factor(NA), score=worstScore, iteration=1, row.names = NULL)

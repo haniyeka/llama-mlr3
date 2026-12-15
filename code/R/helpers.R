@@ -54,3 +54,11 @@ function() {
     if(Sys.getenv("RUN_EXPENSIVE") != "true") stop(cond)
 }
 
+# Predictions of the base models (one column each) as columns X1, X2, ... for
+# a combiner. data.frame() alone names a single column after the variable, so
+# the names in training and prediction would differ.
+combinerColumns <-
+function(predictions) {
+    colnames(predictions) = paste0("X", seq_len(ncol(predictions)))
+    data.frame(predictions)
+}

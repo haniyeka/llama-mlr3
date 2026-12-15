@@ -103,21 +103,21 @@ function(regressor=NULL, data=NULL, pre=function(x, y=NULL) { list(features=x) }
         trainBests = data.frame(.llama_target=factor(breakBestTies(data, i, pairs=TRUE), levels=data$performance))
         if("weights" %in% combine$properties && use.weights) {
           trw = abs(apply(trp, 1, max) - apply(trp, 1, min))
-          data_df = cbind(trainBests, trf$features, data.frame(trainpredictions))
+          data_df = cbind(trainBests, trf$features, combinerColumns(trainpredictions))
           data_df$.llama_weights = trw
           task = TaskClassif$new(id="regression", target = ".llama_target", backend=data_df)
           #, fixup.data="quiet", check.data=FALSE)
           task$set_col_roles(".llama_weights",roles = "weights_learner")
         } else {
-          task = TaskClassif$new(id="regression", target = ".llama_target", backend=cbind(trainBests, trf$features, data.frame(trainpredictions)))
+          task = TaskClassif$new(id="regression", target = ".llama_target", backend=cbind(trainBests, trf$features, combinerColumns(trainpredictions)))
           #, fixup.data="quiet", check.data=FALSE)
         }
         
         combinedmodel = combine$clone(deep = TRUE)$train(task = task)
         if(!is.na(save.models)) {
-          saveRDS(list(model=combinedmodel, train.data=task, test.data=cbind(tsf$features, data.frame(pairpredictions))), file = paste(save.models, combine$id, "combined", i, "rds", sep="."))
+          saveRDS(list(model=combinedmodel, train.data=task, test.data=cbind(tsf$features, combinerColumns(pairpredictions))), file = paste(save.models, combine$id, "combined", i, "rds", sep="."))
         }
-        preds = combinedmodel$predict_newdata(newdata=cbind(tsf$features, data.frame(pairpredictions)))$response
+        preds = combinedmodel$predict_newdata(newdata=cbind(tsf$features, combinerColumns(pairpredictions)))$response
         combinedpredictions = rbind.fill(lapply(1:length(preds), function(j) {
           if(all(is.na(preds[j,drop=F]))) {
             data.frame(ids[j,,drop=F], algorithm=factor(NA), score=worstScore, iteration=i, row.names = NULL)
@@ -207,13 +207,13 @@ function(regressor=NULL, data=NULL, pre=function(x, y=NULL) { list(features=x) }
       }
       
       if("weights" %in% combine$properties && use.weights) {
-        data_df = cbind(totalBests, fs$features, data.frame(trainpredictions))
+        data_df = cbind(totalBests, fs$features, combinerColumns(trainpredictions))
         data_df$.llama_weights = fw
         task = TaskClassif$new(id="regression", target = ".llama_target", backend = data_df)
         #, fixup.data="quiet", check.data=FALSE)
         task$set_col_roles(".llama_weights", roles = "weights_learner")
       } else {
-        task = TaskClassif$new(id="regression", target = ".llama_target", backend=cbind(totalBests, fs$features, data.frame(trainpredictions)))
+        task = TaskClassif$new(id="regression", target = ".llama_target", backend=cbind(totalBests, fs$features, combinerColumns(trainpredictions)))
         #, fixup.data="quiet", check.data=FALSE)
       }
       combinedmodel = combine$clone(deep = TRUE)$train(task = task)
@@ -271,7 +271,7 @@ function(regressor=NULL, data=NULL, pre=function(x, y=NULL) { list(features=x) }
       }
       
       if(!is.null(combine)) {
-        preds = combinedmodel$predict_newdata(newdata=cbind(tsf$features, data.frame(pairpredictions)))$response
+        preds = combinedmodel$predict_newdata(newdata=cbind(tsf$features, combinerColumns(pairpredictions)))$response
         combinedpredictions = rbind.fill(lapply(1:length(preds), function(j) {
           if(all(is.na(preds[j,drop=F]))) {
             data.frame(ids[j,,drop=F], algorithm=factor(NA), score=worstScore, iteration=i, row.names = NULL)
