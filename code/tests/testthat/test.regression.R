@@ -74,3 +74,19 @@ test_that("regression raises error without train/test split", {
   expect_error(regression(testregressor, dnosplit), "Need data with train/test split!")
 })
 
+test_that("regression takes a single regressor, not a list", {
+  expect_error(regression(regressor = list(testregressor), data = d), "Need regressor!")
+  expect_error(regression(regressor = list(testregressor, testregressor), data = d), "Need regressor!")
+})
+
+test_that("regression returns standard errors if the regressor predicts them", {
+  learner = lrn("regr.featureless", predict_type = "se")
+  res = regression(regressor = learner, data = d)
+  expect_true("se" %in% names(res$predictions))
+  expect_false(anyNA(res$predictions$se))
+
+  fold$id = 1:10
+  preds = res$predictor(fold)
+  expect_true("se" %in% names(preds))
+  expect_false(anyNA(preds$se))
+})

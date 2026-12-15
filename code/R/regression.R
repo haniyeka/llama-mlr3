@@ -1,8 +1,8 @@
 regression <-
 function(regressor=NULL, data=NULL, pre=function(x, y=NULL) { list(features=x) }, combine=NULL, expand=identity, save.models=NA, use.weights = TRUE) {
-  if(!testClass(regressor, "Learner") && !testList(regressor, types="Learner")) {
-    stop("Need regressor!")
-  }
+    if(!testClass(regressor, "Learner")) {
+        stop("Need regressor!")
+    }
     assertClass(data, "llama.data")
     hs = attr(data, "hasSplits")
     if(is.null(hs) || hs != TRUE) {
