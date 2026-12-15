@@ -38,8 +38,8 @@ function(classifier=NULL, data=NULL, pre=function(x, y=NULL) { list(features=x) 
             task = TaskClassif$new(id = "classify", backend = data.frame(trainBests, trf$features), target = "target")
           }
           if(length(unique(trainBests$target)) == 1) {
-            # one-class problem
-            model = constantClassifier$train(task)
+            # one-class problem: always predict that class
+            model = lrn("classif.featureless")$train(task)
           } else {
             model = classifier[[j]]$clone(deep = TRUE)$train(task)
           }
@@ -73,8 +73,8 @@ function(classifier=NULL, data=NULL, pre=function(x, y=NULL) { list(features=x) 
             task = TaskClassif$new(id = "classify", backend = data.frame(trainBests, trf$features, trainpredictions), target = "target")
           }
           if(length(unique(trainBests$target)) == 1) {
-            # one-class problem
-            combinedmodel = constantClassifier$train(task = task)
+            # one-class problem: always predict that class
+            combinedmodel = lrn("classif.featureless")$train(task = task)
           } else {
             combinedmodel = combinator$clone(deep = TRUE)$train(task = task)
           }
@@ -116,8 +116,8 @@ function(classifier=NULL, data=NULL, pre=function(x, y=NULL) { list(features=x) 
         task = TaskClassif$new(id = "classify", backend = data.frame(totalBests, fs$features), target = "target")
       }
       if(length(unique(totalBests$target)) == 1) {
-        # one-class problem
-        model = constantClassifier$train(task = task)
+        # one-class problem: always predict that class
+        model = lrn("classif.featureless")$train(task = task)
       } else {
         model = classifier[[i]]$clone(deep = TRUE)$train(task = task)
       }
@@ -143,8 +143,8 @@ function(classifier=NULL, data=NULL, pre=function(x, y=NULL) { list(features=x) 
         task = TaskClassif$new(id="classify", target="target", backend = data.frame(totalBests, fs$features, trainpredictions))
       }
       if(length(unique(totalBests$target)) == 1) {
-        # one-class problem
-        combinedmodel = constantClassifier$train(task = task)
+        # one-class problem: always predict that class
+        combinedmodel = lrn("classif.featureless")$train(task = task)
       } else {
         combinedmodel = combinator$clone(deep = TRUE)$train(task = task)
       }

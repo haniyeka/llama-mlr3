@@ -30,6 +30,11 @@ function(classifier=NULL, data=NULL, pre=function(x, y=NULL) { list(features=x) 
                 }
             }
             labels = data.frame(target=factor(cmp(combns[1,j], combns[2,j])))
+            if(nlevels(labels$target) == 1) {
+                # one algorithm always wins this pair: keep both levels, as mlr3
+                # needs at least two to create a classification task
+                labels$target = factor(labels$target, levels = combns[,j])
+            }
             levs = combns[,j]
             if("weights" %in% classifier$properties && use.weights) {
                 trw = abs(data$data[data$train[[i]],combns[1,j]] - data$data[data$train[[i]],combns[2,j]])
@@ -43,8 +48,8 @@ function(classifier=NULL, data=NULL, pre=function(x, y=NULL) { list(features=x) 
                 #, fixup.data="quiet", check.data=FALSE
             }
             if(length(unique(labels$target)) == 1) {
-                # one-class problem
-                model = constantClassifier$train(task = task)
+                # one-class problem: always predict that class
+                model = lrn("classif.featureless")$train(task = task)
             } else {
                 model = classifier$clone(deep = TRUE)$train(task = task)
             }
@@ -83,8 +88,8 @@ function(classifier=NULL, data=NULL, pre=function(x, y=NULL) { list(features=x) 
                                        #, fixup.data="quiet", check.data=FALSE)
             }
             if(length(unique(trainBests$target)) == 1) {
-                # one-class problem
-                combinedmodel = constantClassifier$train(task = task)
+                # one-class problem: always predict that class
+                combinedmodel = lrn("classif.featureless")$train(task = task)
             } else {
                 combinedmodel = combine$clone(deep = TRUE)$train(task = task)
             }
@@ -128,6 +133,11 @@ function(classifier=NULL, data=NULL, pre=function(x, y=NULL) { list(features=x) 
             }
         }
         labels = data.frame(target=factor(cmp(combns[1,i], combns[2,i])))
+        if(nlevels(labels$target) == 1) {
+            # one algorithm always wins this pair: keep both levels, as mlr3
+            # needs at least two to create a classification task
+            labels$target = factor(labels$target, levels = combns[,i])
+        }
         if("weights" %in% classifier$properties && use.weights) {
             data_df = data.frame(labels, fs$features)
             data_df$weights = abs(data$data[[combns[1,i]]] - data$data[[combns[2,i]]])
@@ -139,8 +149,8 @@ function(classifier=NULL, data=NULL, pre=function(x, y=NULL) { list(features=x) 
             #, fixup.data="quiet", check.data=FALSE)
         }
         if(length(unique(labels$target)) == 1) {
-            # one-class problem
-            model = constantClassifier$train(task = task)
+            # one-class problem: always predict that class
+            model = lrn("classif.featureless")$train(task = task)
         } else {
             model = classifier$clone(deep = TRUE)$train(task = task)
         }
@@ -169,8 +179,8 @@ function(classifier=NULL, data=NULL, pre=function(x, y=NULL) { list(features=x) 
             #, fixup.data="quiet", check.data=FALSE)
         }
         if(length(unique(totalBests$target)) == 1) {
-            # one-class problem
-            combinedmodel = constantClassifier$train(task = task)
+            # one-class problem: always predict that class
+            combinedmodel = lrn("classif.featureless")$train(task = task)
         } else {
             combinedmodel = combine$clone(deep = TRUE)$train(task = task)
         }
