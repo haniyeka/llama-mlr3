@@ -1,0 +1,6 @@
+.Rproj.user/
+*.Rcheck/
+*.tar.gz
+.Rhistory
+.RData
+code/.Rproj.user/
