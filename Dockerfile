@@ -42,9 +42,15 @@ WORKDIR /llama
 
 # Dependencies in their own layer: only rebuilt when install_deps.R or
 # code/DESCRIPTION change, not on every source change.
+# On R-devel the install prints ~10 MB of compiler output, but docker build
+# shows only the first 2 MiB of a step, which would hide the error at the
+# end. So the output goes to /llama/install_deps.log (kept in the image),
+# and only the last line, or on failure the errors, are printed.
 COPY install_deps.R ./
 COPY code/DESCRIPTION code/DESCRIPTION
-RUN Rscript install_deps.R
+RUN Rscript install_deps.R > install_deps.log 2>&1 \
+    && tail -n 1 install_deps.log \
+    || { grep -B 40 '^ERROR: ' install_deps.log; tail -n 20 install_deps.log; exit 1; }
 
 # The package source. code/inst/manual/llama.pdf is a symlink to
 # ../../../manual/llama.pdf, so copy its target too.
