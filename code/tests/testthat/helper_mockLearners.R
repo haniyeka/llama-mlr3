@@ -1,3 +1,12 @@
+# featureless without weight support: mlr3's featureless always asks for
+# weights, which is an error once "weights" isn't among its properties.
+LearnerClassifNoWeights = R6::R6Class("LearnerClassifNoWeights",
+  inherit = mlr3::LearnerClassifFeatureless,
+  private = list(.get_weights = function(task, no_weights_val = NULL) no_weights_val))
+LearnerRegrNoWeights = R6::R6Class("LearnerRegrNoWeights",
+  inherit = mlr3::LearnerRegrFeatureless,
+  private = list(.get_weights = function(task, no_weights_val = NULL) no_weights_val))
+
 testclassifier = lrn("classif.featureless")
 testclassifier$properties = c("twoclass", "multiclass", "weights")
 testclassifier$id = "classif.test"
@@ -10,12 +19,12 @@ natestclassifier$properties = c("twoclass", "multiclass", "weights", "missings")
 natestclassifier$id = "classif.natest"
 natestclassifier$packages = "llama"
 
-othertestclassifier = lrn("classif.featureless")
+othertestclassifier = LearnerClassifNoWeights$new()
 othertestclassifier$properties = c("twoclass", "multiclass")
 othertestclassifier$id = "classif.natest"
 othertestclassifier$packages = "llama"
 
-foo = lrn("classif.featureless")
+foo = LearnerClassifNoWeights$new()
 foo$properties = c("twoclass", "multiclass")
 foo$id = "classif.ftest"
 foo$packages = "llama"
@@ -52,7 +61,7 @@ natestregressor$id = "regr.natest"
 natestregressor$packages = "llama"
 
 
-footestregressor <- lrn("regr.featureless")
+footestregressor <- LearnerRegrNoWeights$new()
 footestregressor$properties = character(0)
 footestregressor$id = "regr.footest"
 footestregressor$packages = "llama"
