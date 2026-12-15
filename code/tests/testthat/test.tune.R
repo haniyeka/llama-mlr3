@@ -1,4 +1,5 @@
 test_that("tuneModel tunes", {
+    skip_if_not_installed("ranger")
     ps = paradox::ps(num.trees = paradox::p_int(lower = 1, upper = 20))
     design = as.data.frame(paradox::generate_design_random(ps, 10)$data)
     res = tuneModel(ldf = d, llama.fun = classify, learner = tuningtestclassifier, design = design, metric = misclassificationPenalties, nfolds = 2L, quiet = TRUE)
