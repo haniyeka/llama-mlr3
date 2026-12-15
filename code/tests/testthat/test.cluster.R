@@ -87,17 +87,18 @@ test_that("cluster takes list of clusterers", {
 test_that("cluster takes list of clusterers and combinator", {
     res = cluster(clusterer = list(testclusterer, testclusterer, testclusterer, .combine=idtestclassifier), g)
     expect_equal(unique(res$predictions$id), 11:20)
-    algs = c("b", "c")
+    # the choice of the combinator comes first
+    algs = c("c", "b")
     by(res$predictions, res$predictions$id, function(ss) {
-        expect_equal(ss$algorithm, factor(algs, levels=algs))
-        expect_equal(ss$score, c(0, 1))
+        expect_equal(as.character(ss$algorithm), algs)
+        expect_equal(ss$score, c(1, 0))
     })
 
     foldg$id = 1:10
     preds = res$predictor(foldg)
     expect_equal(unique(preds$id), 1:10)
     by(preds, preds$id, function(ss) {
-      expect_equal(ss$algorithm, factor(algs, levels=algs))
-      expect_equal(ss$score, c(0, 1))
+      expect_equal(as.character(ss$algorithm), algs)
+      expect_equal(ss$score, c(1, 0))
     })
 })

@@ -30,6 +30,8 @@ function(clusterer=NULL, data=NULL, bestBy="performance", pre=function(x, y=NULL
     
     worstScore = if(data$minimize) { Inf } else { -Inf }
     bestfun = function(ss) { setNames(data.frame(as.table(innerbest(ss))), predNames) }
+    # the scores are mean performances, counts, or success rates
+    bestIsHighest = bestBy != "performance" || !data$minimize
     # the best algorithm as its position in data$performance, the input for a
     # combiner; the factor levels differ between clusters and can't be used
     bestcode = function(best) { match(as.character(best[1,1]), data$performance) }
@@ -93,7 +95,7 @@ function(clusterer=NULL, data=NULL, bestBy="performance", pre=function(x, y=NULL
           if(all(is.na(preds[j,drop=F]))) {
             data.frame(ids[j,,drop=F], algorithm=factor(NA), score=worstScore, iteration=i, row.names = NULL)
           } else {
-            tab = table(preds[j,drop=F])
+            tab = as.table(sort(table(preds[j,drop=F]), decreasing=T))
             data.frame(ids[j,,drop=F], algorithm=factor(names(tab)), score=as.vector(tab), iteration=i, row.names = NULL)
           }
         }))
@@ -104,6 +106,7 @@ function(clusterer=NULL, data=NULL, bestBy="performance", pre=function(x, y=NULL
             data.frame(ids[j,,drop=F], algorithm=factor(NA), score=worstScore, iteration=i, row.names = NULL)
           } else {
             df = aggregate(data=df, as.formula(paste(predNames[2], predNames[1], sep="~")), sum)
+            df = df[order(df$score, decreasing=bestIsHighest),]
             df$iteration = i
             cbind(ids[j,,drop=F], df, row.names = NULL)
           }
@@ -162,7 +165,7 @@ function(clusterer=NULL, data=NULL, bestBy="performance", pre=function(x, y=NULL
           if(all(is.na(preds[j,drop=F]))) {
             data.frame(ids[j,,drop=F], algorithm=factor(NA), score=worstScore, iteration=1, row.names = NULL)
           } else {
-            tab = table(preds[j,drop=F])
+            tab = as.table(sort(table(preds[j,drop=F]), decreasing=T))
             data.frame(ids[j,,drop=F], algorithm=factor(names(tab)), score=as.vector(tab), iteration=1, row.names = NULL)
           }
         }))
@@ -173,6 +176,7 @@ function(clusterer=NULL, data=NULL, bestBy="performance", pre=function(x, y=NULL
             data.frame(ids[j,,drop=F], algorithm=factor(NA), score=worstScore, iteration=1, row.names = NULL)
           } else {
             df = aggregate(data=df, as.formula(paste(predNames[2], predNames[1], sep="~")), sum)
+            df = df[order(df$score, decreasing=bestIsHighest),]
             df$iteration = 1
             cbind(ids[j,,drop=F], df, row.names = NULL)
           }

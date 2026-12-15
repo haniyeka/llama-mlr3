@@ -88,3 +88,67 @@ test_that("cluster gives the combiner the same codes in training and prediction"
   expect_equal(seen$train, list(codes, codes))
   expect_equal(seen$predict, list(codes, codes))
 })
+
+# parscores(), successes() and misclassificationPenalties() take the first row
+# of each instance as the choice, so it must have the best score
+expect_best_first = function(preds, decreasing) {
+  by(preds, preds$id, function(ss) {
+    expect_equal(ss$score, sort(ss$score, decreasing = decreasing))
+  })
+}
+
+first_choice = function(preds) as.character(preds$algorithm[!duplicated(preds$id)])
+
+# c (the second algorithm) is best everywhere
+second.best = d
+second.best$data$b = 1
+second.best$data$c = 0
+second.best$best = rep("c", 20)
+
+test_that("the combiner's choice comes first", {
+  models = list(
+    cluster(list(testclusterer, testclusterer, .combine = lrn("classif.featureless")), second.best),
+    regressionPairs(lrn("regr.featureless"), second.best, combine = lrn("classif.featureless"))
+  )
+  for (res in models) {
+    for (preds in list(res$predictions, res$predictor(second.best$data))) {
+      expect_best_first(preds, decreasing = TRUE)
+      expect_true(all(first_choice(preds) == "c"))
+    }
+  }
+})
+
+test_that("cluster without a combiner returns the best algorithm first", {
+  # the two clusterers disagree; summed over both, c is best. a is the cluster
+  # of the first clusterer, the second one has a single cluster
+  data = d
+  data$data$a = rep(1:2, 10)
+  data$data$b = rep(c(1, 9), 10)
+  data$data$c = rep(c(2, 1), 10)
+  data$best = rep(c("b", "c"), 10)
+  clusterers = list(LearnerClustSplit$new(), testclusterer)
+
+  # runtimes: lowest sum first
+  res = cluster(clusterers, data)
+  for (preds in list(res$predictions, res$predictor(data$data))) {
+    expect_best_first(preds, decreasing = FALSE)
+    expect_true(all(first_choice(preds) == "c"))
+  }
+
+  # quality: highest sum first
+  data$minimize = FALSE
+  data$best = rep(c("c", "b"), 10)
+  res = cluster(clusterers, data)
+  for (preds in list(res$predictions, res$predictor(data$data))) {
+    expect_best_first(preds, decreasing = TRUE)
+    expect_true(all(first_choice(preds) == "b"))
+  }
+
+  # counts: highest sum first
+  data$best = rep(c("b", "c", "c", "c"), 5)
+  res = cluster(clusterers, data, bestBy = "count")
+  for (preds in list(res$predictions, res$predictor(data$data))) {
+    expect_best_first(preds, decreasing = TRUE)
+    expect_true(all(first_choice(preds) == "c"))
+  }
+})

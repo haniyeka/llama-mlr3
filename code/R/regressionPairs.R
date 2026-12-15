@@ -122,7 +122,7 @@ function(regressor=NULL, data=NULL, pre=function(x, y=NULL) { list(features=x) }
           if(all(is.na(preds[j,drop=F]))) {
             data.frame(ids[j,,drop=F], algorithm=factor(NA), score=worstScore, iteration=i, row.names = NULL)
           } else {
-            tab = table(preds[j,drop=F])
+            tab = as.table(sort(table(preds[j,drop=F]), decreasing=T))
             data.frame(ids[j,,drop=F], algorithm=factor(names(tab)), score=as.vector(tab), iteration=i, row.names = NULL)
           }
         }))
@@ -276,7 +276,7 @@ function(regressor=NULL, data=NULL, pre=function(x, y=NULL) { list(features=x) }
           if(all(is.na(preds[j,drop=F]))) {
             data.frame(ids[j,,drop=F], algorithm=factor(NA), score=worstScore, iteration=i, row.names = NULL)
           } else {
-            tab = table(preds[j,drop=F])
+            tab = as.table(sort(table(preds[j,drop=F]), decreasing=T))
             data.frame(ids[j,,drop=F], algorithm=factor(names(tab)), score=as.vector(tab), iteration=1, row.names = NULL)
           }
         }))
