@@ -30,6 +30,9 @@ function(clusterer=NULL, data=NULL, bestBy="performance", pre=function(x, y=NULL
     
     worstScore = if(data$minimize) { Inf } else { -Inf }
     bestfun = function(ss) { setNames(data.frame(as.table(innerbest(ss))), predNames) }
+    # the best algorithm as its position in data$performance, the input for a
+    # combiner; the factor levels differ between clusters and can't be used
+    bestcode = function(best) { match(as.character(best[1,1]), data$performance) }
     
     i = 1 # prevent warning when checking package
     predictions = rbind.fill(parallelMap(function(i) {
@@ -52,14 +55,14 @@ function(clusterer=NULL, data=NULL, bestBy="performance", pre=function(x, y=NULL
           best = by(data$data[data$train[[i]],], trainclusters, bestfun)
         }
         if(inherits(combinator, "Learner")) { # only do this if we need it
-          trainpredictions[,j] = factor(sapply(model$predict_newdata(newdata=trf$features)$partition,
-                                               function(x) {
-                                                 if(is.na(x)) {
-                                                   factor(NA)
-                                                 } else {
-                                                   best[[which(names(best)==x)]][1,1]
-                                                 }
-                                               }))
+          trainpredictions[,j] = sapply(model$predict_newdata(newdata=trf$features)$partition,
+                                        function(x) {
+                                          if(is.na(x)) {
+                                            NA_integer_
+                                          } else {
+                                            bestcode(best[[which(names(best)==x)]])
+                                          }
+                                        })
         }
         preds = model$predict_newdata(newdata=tsf$features)$partition
         ensemblepredictions[[j]] = list()
@@ -79,7 +82,7 @@ function(clusterer=NULL, data=NULL, bestBy="performance", pre=function(x, y=NULL
         featureData = matrix(nrow=nrow(tsf$features), ncol=length(clusterer))
         for(k in 1:nrow(featureData)) {
           for(j in 1:ncol(featureData)) {
-            featureData[k,j] = ensemblepredictions[[j]][[k]][1,1]
+            featureData[k,j] = bestcode(ensemblepredictions[[j]][[k]])
           }
         }
         if(!is.na(save.models)) {
@@ -130,7 +133,7 @@ function(clusterer=NULL, data=NULL, bestBy="performance", pre=function(x, y=NULL
     if(inherits(combinator, "Learner")) {
       trainpredictions = matrix(nrow=nrow(fs$features), ncol=length(clusterer))
       for(j in 1:length(clusterer)) {
-        trainpredictions[,j] = factor(sapply(models[[j]](fs$features), function(x) { x[1,1] }))
+        trainpredictions[,j] = sapply(models[[j]](fs$features), bestcode)
       }
       totalBests = data.frame(.llama_target=factor(breakBestTies(data), levels=data$performance))
       combinedmodel = combinator$clone(deep = TRUE)$train(task=TaskClassif$new(id="cluster", target = ".llama_target", backend=cbind(totalBests, fs$features, combinerColumns(trainpredictions))))
@@ -151,7 +154,7 @@ function(clusterer=NULL, data=NULL, bestBy="performance", pre=function(x, y=NULL
         featureData = matrix(nrow=nrow(tsf$features), ncol=length(clusterer))
         for(k in 1:nrow(featureData)) {
           for(j in 1:ncol(featureData)) {
-            featureData[k,j] = ensemblepredictions[[j]][[k]][1,1]
+            featureData[k,j] = bestcode(ensemblepredictions[[j]][[k]])
           }
         }
         preds = combinedmodel$predict_newdata(newdata=cbind(tsf$features, combinerColumns(featureData)))$response
