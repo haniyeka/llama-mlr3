@@ -15,18 +15,26 @@ FROM rocker/r-ver:${R_VERSION}
 
 # Java (headless JDK) for rJava and RWeka; headers for packages built from
 # source (on R-devel every package is: fs needs libuv, stringi uses ICU);
+# the -dev packages for the libraries in R's own link flags
+# (`R CMD config --ldflags`), which rJava's JRI links against;
 # qpdf, pandoc and tidy are used by R CMD check --as-cran.
 RUN apt-get update \
     && apt-get install -y --no-install-recommends \
         default-jdk-headless \
+        libbz2-dev \
         libcurl4-openssl-dev \
+        libdeflate-dev \
         libicu-dev \
+        liblzma-dev \
+        libpcre2-dev \
         libssl-dev \
         libuv1-dev \
         libxml2-dev \
+        libzstd-dev \
         qpdf \
         pandoc \
         tidy \
+        zlib1g-dev \
     && rm -rf /var/lib/apt/lists/* \
     && R CMD javareconf
 
