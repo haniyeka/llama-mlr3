@@ -53,7 +53,7 @@ function(features, performances, algorithmFeatures=NULL, successes=NULL, costs=N
                  function(x) {
                      tosel = pnames
                      if(!is.null(successes)) {
-                         nosuccs = sapply(snames[which(as.logical(x[snames]) == FALSE)], function(y) { unlist(strsplit(y, "_"))[1] })
+                         nosuccs = sapply(snames[which(as.logical(x[snames]) == FALSE)], function(y) { sub("_success$", "", y) })
                          tosel = setdiff(pnames, nosuccs)
                      }
                      if(length(tosel) == 0) {

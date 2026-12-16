@@ -303,3 +303,17 @@ test_that("input allows to specify extra data", {
     expect_equal(data$data$foo, c(1:5))
 })
 
+
+test_that("input notices failures of algorithms with _ in their name", {
+    features = data.frame(id = 1:3, x = 1:3)
+    # 1: both solve it, a_x is faster; 2: a_x crashed quickly; 3: both fail
+    performances = data.frame(id = 1:3, a_x = c(1, 1, 100), b = c(50, 50, 100))
+    successes = data.frame(id = 1:3, a_x = c(TRUE, FALSE, FALSE), b = c(TRUE, TRUE, FALSE))
+    data = input(features, performances, successes = successes)
+    expect_equal(data$best, c("a_x", "b", NA))
+
+    # the same with the suffix llama adds in the name of the algorithm
+    names(performances)[2] = names(successes)[2] = "a_success_x"
+    data = input(features, performances, successes = successes)
+    expect_equal(data$best, c("a_success_x", "b", NA))
+})
