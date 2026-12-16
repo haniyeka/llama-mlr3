@@ -1042,32 +1042,32 @@ documentation for each of the model builders.
 \subsection{Parallel execution}\label{sec:parallel}
 
 Some of the models can take a very long time to train. Most of the operations
-are independent though and can be parallelised easily. LLAMA uses the
-\lstinline{parallelMap} construct from the parallelMap
-package\footnote{\url{https://github.com/berndbischl/parallelMap}} to
-parallelise execution across cross-validation folds. That is, the models for
-each iteration will be trained and tested in parallel. The
-\lstinline{parallelMap} construct provides transparent parallelisation that
-executes sequentially if no suitable parallel backend is loaded. All the user
-has to do to enable parallel execution is to load a parallel backend, for
-example through \lstinline{parallelStartSocket}. Libraries used in the spawned
-processes should be specified through \lstinline{parallelLibrary}.
+are independent though and can be parallelised easily. LLAMA uses the future
+package\footnote{\url{https://future.futureverse.org}} to parallelise execution
+across cross-validation folds. That is, the models for each iteration will be
+trained and tested in parallel. By default, everything is executed sequentially.
+All the user has to do to enable parallel execution is to set a plan with at
+least two workers.
 
 <<eval=FALSE>>=
-library(parallelMap)
-parallelStartSocket(2) # use 2 CPUs
-parallelLibrary("llama", "mlr3")
+future::plan(future::multisession, workers = 2) # use 2 CPUs
 # LLAMA code
-parallelStop()
+future::plan(future::sequential)
 @
 
-After running these commands, all subsequent calls to LLAMA model building
-functions will be parallelised across 2 CPUs.
+After setting the plan, all subsequent calls to LLAMA model building functions
+will be parallelised across 2 CPUs. Do not attach the future package after LLAMA
+with \lstinline{library(future)}, as this hides LLAMA's \lstinline{cluster}
+function.
+
+Parallel runs with the same random seed give the same results, regardless of the
+number of workers. For learners that use random numbers, they are different from
+the results of a sequential run though.
 
 Note that the functions provided by RWeka rely on a Java interface that is not
 thread-safe. The Weka machine learning algorithms can still be used with
-parallel execution though if a backend is used that runs separate processes,
-such as the sockets backend used above.
+parallel execution though if a plan is used that runs separate processes, such as
+the one used above.
 
 \subsection{Instance weights}\label{sec:weights}
 

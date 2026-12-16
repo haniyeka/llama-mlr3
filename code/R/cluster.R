@@ -37,7 +37,7 @@ function(clusterer=NULL, data=NULL, bestBy="performance", pre=function(x, y=NULL
     bestcode = function(best) { match(as.character(best[1,1]), data$performance) }
     
     i = 1 # prevent warning when checking package
-    predictions = rbind.fill(parallelMap(function(i) {
+    predictions = rbind.fill(futureMap(function(i) {
       trf = pre(data$data[data$train[[i]],][data$features])
       tsf = pre(data$data[data$test[[i]],][data$features], trf$meta)
       ids = data$data[data$test[[i]],][data$ids]
@@ -113,7 +113,7 @@ function(clusterer=NULL, data=NULL, bestBy="performance", pre=function(x, y=NULL
         }))
       }
       return(combinedpredictions)
-    }, 1:length(data$train), level = "llama.fold"))
+    }, 1:length(data$train)))
     
     fs = pre(data$data[data$features])
     models = lapply(1:length(clusterer), function(i) {

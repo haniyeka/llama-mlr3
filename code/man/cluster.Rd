@@ -48,8 +48,8 @@ across all instances in the cluster. The learned model is used to cluster the
 test data and predict algorithms accordingly.
 
 The evaluation across the training and test sets will be parallelized
-automatically if a suitable backend for parallel computation is loaded.
-The \code{parallelMap} level is "llama.fold".
+automatically if a \code{future::plan} with at least two workers is set; see
+\link{llama-package}.
 
 If a list of clusterers is supplied in \code{clusterer}, ensemble
 clustering is performed. That is, the models are trained and used to make

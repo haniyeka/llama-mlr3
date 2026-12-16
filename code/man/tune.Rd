@@ -46,9 +46,9 @@ along with the parameter values used to train it is returned. The interface
 corresponds to the normal LLAMA model-building functions in that respect -- the
 returned data structure is the same with a few additional values.
 
-The evaluation across the folds sets will be parallelized automatically if a
-suitable backend for parallel computation is loaded. The \code{parallelMap}
-level is "llama.tune".
+The evaluation across the parameter settings in \code{design} will be
+parallelized automatically if a \code{future::plan} with at least two workers is
+set; see \link{llama-package}.
 }
 \value{
  \item{predictions}{a data frame with the predictions for each instance and test

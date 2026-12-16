@@ -32,7 +32,7 @@ function(regressor=NULL, data=NULL, pre=function(x, y=NULL) { list(features=x) }
       combns = combn(data$algorithmNames, 2)
     }
     
-    predictions = rbind.fill(parallelMap(function(i) {
+    predictions = rbind.fill(futureMap(function(i) {
       if(is.null(data$algorithmFeatures)) {
         trf = pre(data$data[data$train[[i]],][data$features])
         tsf = pre(data$data[data$test[[i]],][data$features], trf$meta)
@@ -156,7 +156,7 @@ function(regressor=NULL, data=NULL, pre=function(x, y=NULL) { list(features=x) }
         }))
       }
       return(combinedpredictions)
-    }, 1:length(data$train), level = "llama.fold"))
+    }, 1:length(data$train)))
     
     if(is.null(data$algorithmFeatures)) {
       fs = pre(data$data[data$features])

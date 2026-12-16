@@ -59,7 +59,7 @@ function(ldf, llama.fun, learner, design, metric = parscores, nfolds = 10L, quie
 tuneLlamaModel <-
 function(ldf, llama.fun, learner, design, metric, quiet) {
     # FIXME: we currently do not handle failed tuning evals
-    ys = parallelMap(function(x) {
+    ys = unlist(futureMap(function(x) {
         pars = as.list(design[x,,drop = FALSE])
         new_params <- list()
         for (param_name in names(pars)) {
@@ -73,7 +73,7 @@ function(ldf, llama.fun, learner, design, metric, quiet) {
 
         if(!quiet) message(paste("      [", paste(names(pars), pars, sep = " = ", collapse = ", "), "], score = ", score, sep = ""))
         return(score)
-    }, 1:nrow(design), simplify = TRUE, level = "llama.tune")
+    }, 1:nrow(design)))
 
     if(attr(metric, "minimize")) {
         best.i = getMinIndex(ys)

@@ -63,8 +63,8 @@ that the respective algorithm usually exhibits better performance than most of
 the other algorithms, while negative numbers denote that it is usually worse.
 
 The evaluation across the training and test sets will be parallelized
-automatically if a suitable backend for parallel computation is loaded.
-The \code{parallelMap} level is "llama.fold".
+automatically if a \code{future::plan} with at least two workers is set; see
+\link{llama-package}.
 
 Training this model can take a very long time. Given \code{n} algorithms,
 \code{choose(n, 2) * n} models are trained and evaluated. This is significantly

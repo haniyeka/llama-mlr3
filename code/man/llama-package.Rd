@@ -38,15 +38,21 @@ evaluate the performance of the learned models are provided.
 LLAMA uses the mlr3 package to access the implementation of machine learning
 algorithms in R.
 
-The model building functions are using the \code{parallelMap} package to
-parallelize across the data partitions (e.g. cross-validation folds) with level
-"llama.fold" and "llama.tune" for tuning. By default, everything is run
-sequentially. By loading a suitable backend (e.g. through
-\code{parallelStartSocket(2)} for parallelization across 2 CPUs using sockets),
-the model building will be parallelized automatically and transparently. Note
-that this does \emph{not} mean that all machine learning algorithms used for
-building models can be parallelized safely. For functions that are not thread
-safe, use \code{parallelStartSocket} to run in separate processes.
+The model building functions use the \code{future} package to parallelize across
+the data partitions (e.g. cross-validation folds), and \code{tuneModel} across
+the parameter settings. By default, everything is run sequentially. After
+\code{future::plan(future::multisession, workers = 2)}, models are built in
+parallel in 2 separate R processes; \code{future::plan(future::sequential)} goes
+back to the default. Do not attach the \code{future} package with
+\code{library(future)} after LLAMA, as this hides LLAMA's \code{cluster}
+function. Not all machine learning algorithms can be parallelized safely. For
+those that are not thread safe, use \code{multisession}, which runs separate
+processes.
+
+To get the same results again, call \code{set.seed} before splitting the data and
+before building each model. Parallel runs give the same results for any number of
+workers from two. For learners that use random numbers, sequential and parallel
+runs give different results; a plan with a single worker is run sequentially.
 }
 \author{
 Lars Kotthoff, Bernd Bischl

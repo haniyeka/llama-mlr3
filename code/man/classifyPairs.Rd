@@ -52,8 +52,8 @@ scores. Whether a lower performance number is better or not is determined by
 what was specified when the LLAMA data frame was created.
 
 The evaluation across the training and test sets will be parallelized
-automatically if a suitable backend for parallel computation is loaded.
-The \code{parallelMap} level is "llama.fold".
+automatically if a \code{future::plan} with at least two workers is set; see
+\link{llama-package}.
 
 If the given classifier supports case weights and \code{use.weights} is
 \code{TRUE}, the performance difference between the best and the worst algorithm

@@ -62,3 +62,15 @@ function(predictions) {
     colnames(predictions) = paste0("X", seq_len(ncol(predictions)))
     data.frame(predictions)
 }
+
+# Apply fun to each element of x, in parallel if the user set a future::plan()
+# with at least two workers. Without one, use lapply so that the random numbers
+# (and the results) are those of a plain loop; future_lapply would change them.
+futureMap <-
+function(fun, x) {
+    if(nbrOfWorkers() == 1) {
+        lapply(x, fun)
+    } else {
+        future_lapply(x, fun, future.seed = TRUE)
+    }
+}
