@@ -102,3 +102,17 @@ test_that("cluster takes list of clusterers and combinator", {
       expect_equal(ss$score, c(1, 0))
     })
 })
+
+test_that("cluster with bestBy successes ranks by success rate", {
+    # c solves everything, b half; b is listed first
+    data = g
+    data$data$d = rep(c(TRUE, FALSE), 10)
+    data$data$e = TRUE
+    res = cluster(testclusterer, data, bestBy = "successes")
+    for (preds in list(res$predictions, res$predictor(data$data))) {
+        by(preds, preds$id, function(ss) {
+            expect_equal(as.character(ss$algorithm), c("c", "b"))
+            expect_equal(ss$score, c(1, 0.5))
+        })
+    }
+})

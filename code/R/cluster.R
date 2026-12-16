@@ -23,7 +23,7 @@ function(clusterer=NULL, data=NULL, bestBy="performance", pre=function(x, y=NULL
         if(is.null(data$success)) {
             stop("Need successes to determine best by successes!")
         }
-        innerbest = function(ss) { setNames(sort(sapply(data$success, function(x) { colMeans(ss[x])[1] }), decreasing=T), data$performance) }
+        innerbest = function(ss) { sort(setNames(sapply(data$success, function(x) { mean(ss[,x]) }), data$performance), decreasing=T) }
     } else {
       stop(paste("Unknown bestBy: ", bestBy, sep=""))
     }
