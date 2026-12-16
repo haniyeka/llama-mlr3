@@ -12,24 +12,6 @@ Helpers
   \item{x}{
   the object to print.
   }
-  \item{.learner}{
-  learner.
-  }
-  \item{.model}{
-  model.
-  }
-  \item{.newdata}{
-  new data.
-  }
-  \item{.task}{
-  task.
-  }
-  \item{.subset}{
-  subset.
-  }
-  \item{.weights}{
-  weights.
-  }
   \item{\dots}{
   ignored.
   }
