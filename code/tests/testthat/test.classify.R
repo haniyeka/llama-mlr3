@@ -138,58 +138,62 @@ test_that("classify ensemble does majority voting by default", {
   
 })
 
-# test_that("classify works with probabilities", {
-#   set.seed(123)
-#   res = classify(classifier=probtestclassifier, data = d)
-#   expect_equal(unique(res$predictions$id), 11:20)
-#     by(res$predictions, res$predictions$id, function(ss) {
-#     expect_equal(ss$algorithm, factor(c("b", "c")))
-#     expect_equal(ss$score, c(.5, .5))
-#   })
-#   
-#   fold$id = 1:10
-#   set.seed(123)
-#   preds = res$predictor(fold)
-#   expect_equal(unique(preds$id), 1:10)
-#   by(preds, preds$id, function(ss) {
-#     expect_equal(ss$algorithm, factor(c("b", "c")))
-#     expect_equal(ss$score, c(.5, .5))
-#   })
-#   
-#   set.seed(123)
-#   res = classify(classifier=list(probtestclassifier, probtestclassifier, probtestclassifier), d)
-#   expect_equal(unique(res$predictions$id), 11:20)
-#   by(res$predictions, res$predictions$id, function(ss) {
-#     expect_equal(ss$algorithm, factor(c("b", "c")))
-#     expect_equal(ss$score, c(1.5, 1.5))
-#   })
-#   
-#   fold$id = 1:10
-#   set.seed(123)
-#   preds = res$predictor(fold)
-#   expect_equal(unique(preds$id), 1:10)
-#   by(preds, preds$id, function(ss) {
-#     expect_equal(ss$algorithm, factor(c("b", "c")))
-#     expect_equal(ss$score, c(1.5, 1.5))
-#   })
-#   
-#   set.seed(123)
-#   res = classify(classifier=list(probtestclassifier, probtestclassifier, probtestclassifier, .combine = probtestclassifier), d)
-#   expect_equal(unique(res$predictions$id), 11:20)
-#   by(res$predictions, res$predictions$id, function(ss) {
-#     expect_equal(ss$algorithm, factor(c("b", "c")))
-#     expect_equal(ss$score, c(.5, .5))
-#   })
-#   
-#   fold$id = 1:10
-#   set.seed(123)
-#   preds = res$predictor(fold)
-#   expect_equal(unique(preds$id), 1:10)
-#   by(preds, preds$id, function(ss) {
-#     expect_equal(ss$algorithm, factor(c("c", "b")))
-#     expect_equal(ss$score, c(.2, .1))
-#   })
-# })
+# the feature f says which algorithm is best, so the models are always certain
+# (probabilities 0 and 1) and have to agree with the predicted labels
+cprob.data = data.frame(id = 1:27, f = rep(1:3, 9))
+cprob.data = cbind(cprob.data, a = ifelse(cprob.data$f == 1, 1, 100),
+  b = ifelse(cprob.data$f == 2, 1, 100), c = ifelse(cprob.data$f == 3, 1, 100))
+cprob.data = input(cprob.data[c("id", "f")], cprob.data[c("id", "a", "b", "c")])
+cprob.data$train = list(1:18)
+cprob.data$test = list(19:27)
+attr(cprob.data, "hasSplits") = TRUE
+
+test_that("classify works with probabilities", {
+  skip_if_not_installed("rpart")
+  labels = lrn("classif.rpart", minsplit = 2, cp = 0)
+  probs = lrn("classif.rpart", minsplit = 2, cp = 0, predict_type = "prob")
+
+  res = classify(classifier=probs, cprob.data)
+  expect_ranked_predictions(res$predictions, 19:27, c("a", "b", "c"))
+  first = res$predictions[!duplicated(res$predictions$id),]
+  expect_equal(as.character(first$algorithm), rep(c("a", "b", "c"), 3))
+  expect_equal(first$score, rep(1, 9))
+
+  res.labels = classify(classifier=labels, cprob.data)
+  expect_equal(res$predictions, res.labels$predictions)
+  expect_equal(res$predictor(cprob.data$data), res.labels$predictor(cprob.data$data))
+})
+
+test_that("classify ensembles add up probabilities", {
+  skip_if_not_installed("rpart")
+  probs = lrn("classif.rpart", minsplit = 2, cp = 0, predict_type = "prob")
+  labels = lrn("classif.rpart", minsplit = 2, cp = 0)
+
+  # three models that agree: the best algorithm gets all three votes
+  res = classify(classifier=list(probs, probs, labels), cprob.data)
+  first = res$predictions[!duplicated(res$predictions$id),]
+  expect_equal(as.character(first$algorithm), rep(c("a", "b", "c"), 3))
+  expect_equal(first$score, rep(3, 9))
+  preds = res$predictor(cprob.data$data)
+  first = preds[!duplicated(preds$id),]
+  expect_equal(as.character(first$algorithm), rep(c("a", "b", "c"), 9))
+
+  # the probabilities of an instance add up to 1 for each model
+  res = classify(classifier=list(probtestclassifier, probtestclassifier), d)
+  expect_ranked_predictions(res$predictions, 11:20, c("b", "c"))
+  expect_equal(as.vector(tapply(res$predictions$score, res$predictions$id, sum)), rep(2, 10))
+})
+
+test_that("classify works with probabilities and a combination function", {
+  skip_if_not_installed("rpart")
+  probs = lrn("classif.rpart", minsplit = 2, cp = 0, predict_type = "prob")
+  res = classify(classifier=list(probs, probs, .combine=probs), cprob.data)
+  first = res$predictions[!duplicated(res$predictions$id),]
+  expect_equal(as.character(first$algorithm), rep(c("a", "b", "c"), 3))
+  preds = res$predictor(cprob.data$data)
+  first = preds[!duplicated(preds$id),]
+  expect_equal(as.character(first$algorithm), rep(c("a", "b", "c"), 9))
+})
 
 
 test_that("classify gives weights to the combiner only if the combiner supports them", {
