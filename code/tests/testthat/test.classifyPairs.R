@@ -86,31 +86,52 @@ test_that("classifyPairs allows combination function", {
   expect_equal(preds$score, rep(c(1, 0),10))
 })
 
-# test_that("classifyPairs works with probabilities", {
-#   res = classifyPairs(classifier=probtestclassifier , d)
-#   expect_equal(unique(res$predictions$id), 11:20)
-#   by(res$predictions, res$predictions$id, function(ss) {
-#     expect_equal(ss$algorithm, factor(c("c", "b")))
-#     expect_equal(ss$score, c(.2, .1))
-#   })
-#   fold$id = 1:10
-#   preds = res$predictor(fold)
-#   expect_equal(unique(preds$id), 1:10)
-#   by(preds, preds$id, function(ss) {
-#     expect_equal(ss$algorithm, factor(c("c", "b")))
-#     expect_equal(ss$score, c(.2, .1))
-#   })
-#   res = classifyPairs(classifier=probtestclassifier, combine=probtestclassifier, d)
-#   expect_equal(unique(res$predictions$id), 11:20)
-#   by(res$predictions, res$predictions$id, function(ss) {
-#     expect_equal(ss$algorithm, factor(c("c", "b")))
-#     expect_equal(ss$score, c(.2, .1))
-#   })
-#   fold$id = 1:10
-#   preds = res$predictor(fold)
-#   expect_equal(unique(preds$id), 1:10)
-#   by(preds, preds$id, function(ss) {
-#     expect_equal(ss$algorithm, factor(c("c", "b")))
-#     expect_equal(ss$score, c(.2, .1))
-#   })
-# })
+# the feature f says which algorithm is best, so the pairwise models are always
+# certain (probabilities 0 and 1) and have to agree with the predicted labels
+prob.data = data.frame(id = 1:27, f = rep(1:3, 9))
+prob.data = cbind(prob.data, a = ifelse(prob.data$f == 1, 1, 100),
+  b = ifelse(prob.data$f == 2, 1, 100), c = ifelse(prob.data$f == 3, 1, 100))
+prob.data = input(prob.data[c("id", "f")], prob.data[c("id", "a", "b", "c")])
+prob.data$train = list(1:18)
+prob.data$test = list(19:27)
+attr(prob.data, "hasSplits") = TRUE
+
+test_that("classifyPairs works with probabilities", {
+  skip_if_not_installed("rpart")
+  labels = lrn("classif.rpart", minsplit = 2, cp = 0)
+  probs = lrn("classif.rpart", minsplit = 2, cp = 0, predict_type = "prob")
+
+  res = classifyPairs(classifier=probs, prob.data)
+  expect_ranked_predictions(res$predictions, 19:27, c("a", "b", "c"))
+  first = res$predictions[!duplicated(res$predictions$id),]
+  expect_equal(as.character(first$algorithm), rep(c("a", "b", "c"), 3))
+  expect_equal(first$score, rep(2, 9))
+
+  res.labels = classifyPairs(classifier=labels, prob.data)
+  expect_equal(res$predictions, res.labels$predictions)
+  expect_equal(res$predictor(prob.data$data), res.labels$predictor(prob.data$data))
+})
+
+test_that("classifyPairs adds up the probabilities of all pairs", {
+  res = classifyPairs(classifier=probtestclassifier, d.three)
+  expect_ranked_predictions(res$predictions, 11:20, c("b", "c", "d"))
+  # the two probabilities of a pair add up to 1 and there are 3 pairs
+  expect_equal(as.vector(tapply(res$predictions$score, res$predictions$id, sum)), rep(3, 10))
+
+  fold$id = 1:10
+  preds = res$predictor(fold)
+  expect_equal(unique(preds$id), 1:10)
+  expect_equal(preds$algorithm, res$predictions$algorithm)
+  expect_equal(preds$score, res$predictions$score)
+})
+
+test_that("classifyPairs works with probabilities and a combination function", {
+  skip_if_not_installed("rpart")
+  probs = lrn("classif.rpart", minsplit = 2, cp = 0, predict_type = "prob")
+  res = classifyPairs(classifier=probs, prob.data, combine=probs)
+  first = res$predictions[!duplicated(res$predictions$id),]
+  expect_equal(as.character(first$algorithm), rep(c("a", "b", "c"), 3))
+  preds = res$predictor(prob.data$data)
+  first = preds[!duplicated(preds$id),]
+  expect_equal(as.character(first$algorithm), rep(c("a", "b", "c"), 9))
+})

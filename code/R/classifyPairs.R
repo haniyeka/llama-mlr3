@@ -98,7 +98,7 @@ function(classifier=NULL, data=NULL, pre=function(x, y=NULL) { list(features=x) 
             }
             preds = combinedmodel$predict_newdata(newdata=data.frame(tsf$features, pairpredictions))
             if("prob" %in% preds$predict_types) {
-                preds = preds$prob
+                preds = as.data.frame(preds$prob)
             } else {
                 preds = preds$response 
                 preds = rbind.fill(lapply(preds, function(x) data.frame(t(setNames(as.numeric(x == levels(preds)), levels(preds))))))
@@ -109,6 +109,8 @@ function(classifier=NULL, data=NULL, pre=function(x, y=NULL) { list(features=x) 
                 data.frame(ids[j,,drop=F], algorithm=factor(names(ss)[ord]), score=as.numeric(ss)[ord], iteration=i, row.names = NULL)
             }))
         } else {
+            # mlr3 returns probabilities as a matrix
+            pairpredictions = lapply(pairpredictions, as.data.frame)
             tmp = cbind(tmp.names = unlist(lapply(pairpredictions, rownames)), rbind.fill(pairpredictions))
             merged = ddply(tmp, "tmp.names", function(x) colSums(x[,-1], na.rm = TRUE))[-1]
             combinedpredictions = rbind.fill(lapply(1:nrow(merged), function(j) {
@@ -207,7 +209,7 @@ function(classifier=NULL, data=NULL, pre=function(x, y=NULL) { list(features=x) 
         if(!is.null(combine)) {
             preds = combinedmodel$predict_newdata(newdata=data.frame(tsf$features, pairpredictions))
             if("prob" %in% preds$predict_types) {
-                preds = preds$prob
+                preds = as.data.frame(preds$prob)
             } else {
                 preds = preds$response
                 preds = rbind.fill(lapply(preds, function(x) data.frame(t(setNames(as.numeric(x == levels(preds)), levels(preds))))))
@@ -218,6 +220,8 @@ function(classifier=NULL, data=NULL, pre=function(x, y=NULL) { list(features=x) 
                 data.frame(ids[j,,drop=F], algorithm=factor(names(ss)[ord]), score=as.numeric(ss)[ord], iteration=i, row.names = NULL)
             }))
         } else {
+            # mlr3 returns probabilities as a matrix
+            pairpredictions = lapply(pairpredictions, as.data.frame)
             tmp = cbind(tmp.names = unlist(lapply(pairpredictions, rownames)), rbind.fill(pairpredictions))
             merged = ddply(tmp, "tmp.names", function(x) colSums(x[,-1], na.rm = TRUE))[-1]
             combinedpredictions = rbind.fill(lapply(1:nrow(merged), function(j) {
