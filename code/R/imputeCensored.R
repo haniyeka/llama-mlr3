@@ -18,7 +18,7 @@ function(data=NULL, estimator=lrn("regr.lm"), epsilon=0.1, maxit=1000) {
         s = data$success[i]
         p = data$performance[i]
         if(!any(data$data[[s]])) {
-            stop(paste("Cannot impute for ", p, ", no non-censored values!"), sep="")
+            stop(paste("Cannot impute for ", p, ", no non-censored values!", sep=""))
         }
         if(!all(data$data[[s]])) {
             splits = split(1:nrow(data$data), data$data[[s]])

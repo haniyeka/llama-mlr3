@@ -23,7 +23,7 @@ test_that("imputeCensored fails with no non-censored values", {
     data = data.frame(a=rep.int(0, 10), foo=rep.int(0, 10), bar=rep.int(F, 10))
     d = list(data=data, features=c("a"), performance=c("foo"), success=c("bar"), best=rep.int("b", 10))
     class(d) = "llama.data"
-    expect_error(imputeCensored(d, testregressor), "Cannot impute for  foo , no non-censored values!")
+    expect_error(imputeCensored(d, testregressor), "Cannot impute for foo, no non-censored values!", fixed = TRUE)
     
     # same test with algorithm features
     data.algo = data.frame(a=rep.int(0, 10), p=rep.int(0, 10), s=rep.int(F, 10), algo=rep.int("foo", 10), 
@@ -31,7 +31,7 @@ test_that("imputeCensored fails with no non-censored values", {
     d.algo = list(data=data.algo, features=c("a"), performance=c("p"), success=c("s"), best=rep.int("b", 10), 
                   algos=c("algo"), algorithmFeatures=c("f"))
     class(d.algo) = "llama.data"
-    expect_error(imputeCensored(d.algo, algotestregressor), "Cannot impute for  p , no non-censored values!")
+    expect_error(imputeCensored(d.algo, algotestregressor), "Cannot impute for p, no non-censored values!", fixed = TRUE)
 })
 
 test_that("imputeCensored makes everything successes", {
@@ -72,3 +72,11 @@ test_that("imputeCensored imputes non-successes", {
     expect_true(all(res.algo$data$p[6:10] == 0))
 })
 
+test_that("imputeCensored works with its default learner", {
+    data = data.frame(a=1:10, foo=c(1:5, rep.int(5, 5)), bar=c(rep.int(T, 5), rep.int(F, 5)))
+    d = list(data=data, features=c("a"), performance=c("foo"), success=c("bar"), best=rep.int("foo", 10))
+    class(d) = "llama.data"
+    res = imputeCensored(d)
+    expect_equal(res$data$foo[6:10], 6:10)
+    expect_true(all(res$data$bar))
+})
