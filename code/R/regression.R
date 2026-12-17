@@ -115,16 +115,16 @@ function(regressor=NULL, data=NULL, pre=function(x, y=NULL) { list(features=x) }
         } else {
             if(!is.null(data$algorithmFeatures)) {
                 performancePredictions[[data$algos]] = tsa[[data$algos]]
-                performancePredictions[[data$ids]] = ids[[data$ids]]
+                longIds = ids[[data$ids]]
+                performancePredictions[[data$ids]] = longIds
                 performancePredictions = convertLongToWide(performancePredictions, timevar=data$algos, idvar=data$ids, prefix=paste(data$performance,".",sep=""), remove.id = FALSE)
                 ids = performancePredictions[data$ids]
                 performancePredictions[data$ids] = NULL
                 
                 if(regressor$predict_type == "se"){
                   performancePredictionsSE[[data$algos]] = tsa[[data$algos]]
-                  performancePredictionsSE[[data$ids]] = ids[[data$ids]]
+                  performancePredictionsSE[[data$ids]] = longIds
                   performancePredictionsSE = convertLongToWide(performancePredictionsSE, timevar=data$algos, idvar=data$ids, prefix=paste(data$performance,".",sep=""), remove.id = FALSE)
-                  ids = performancePredictionsSE[data$ids]
                   performancePredictionsSE[data$ids] = NULL
                 }
             }
@@ -256,10 +256,18 @@ function(regressor=NULL, data=NULL, pre=function(x, y=NULL) { list(features=x) }
         } else {
             if(!is.null(data$algorithmFeatures)) {
                 performancePredictions[[data$algos]] = tsa[[data$algos]]
-                performancePredictions[[data$ids]] = ids[[data$ids]]
+                longIds = ids[[data$ids]]
+                performancePredictions[[data$ids]] = longIds
                 performancePredictions = convertLongToWide(performancePredictions, timevar=data$algos, idvar=data$ids, prefix=paste(data$performance,".",sep=""), remove.id = FALSE)
                 ids = performancePredictions[data$ids]
                 performancePredictions[data$ids] = NULL
+                
+                if(regressor$predict_type == "se"){
+                  performancePredictionsSE[[data$algos]] = tsa[[data$algos]]
+                  performancePredictionsSE[[data$ids]] = longIds
+                  performancePredictionsSE = convertLongToWide(performancePredictionsSE, timevar=data$algos, idvar=data$ids, prefix=paste(data$performance,".",sep=""), remove.id = FALSE)
+                  performancePredictionsSE[data$ids] = NULL
+                }
             }
             
             combinedpredictions = rbind.fill(lapply(1:nrow(performancePredictions), function(j) {

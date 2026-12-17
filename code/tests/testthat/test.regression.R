@@ -90,3 +90,73 @@ test_that("regression returns standard errors if the regressor predicts them", {
   expect_true("se" %in% names(preds))
   expect_false(anyNA(preds$se))
 })
+
+test_that("regression standard errors are those of the regressor", {
+  set.seed(1)
+  x = runif(30)
+  data = input(data.frame(id = 1:30, x = x),
+               data.frame(id = 1:30, b = 1 + x + rnorm(30, 0, 0.3), c = 2 - x + rnorm(30, 0, 0.3)))
+  data$train = list(1:20)
+  data$test = list(21:30)
+  attr(data, "hasSplits") = TRUE
+  learner = lrn("regr.lm", predict_type = "se")
+  res = regression(learner, data)
+
+  check = function(preds, train, test) {
+    for (alg in c("b", "c")) {
+      task = as_task_regr(data.frame(y = train[[alg]], x = train$x), target = "y")
+      expected = learner$clone(deep = TRUE)$train(task)$predict_newdata(data.frame(x = test$x))
+      p = preds[preds$algorithm == alg, ]
+      p = p[match(test$id, p$id), ]
+      expect_equal(p$score, expected$response)
+      expect_equal(p$se, expected$se)
+    }
+  }
+  check(res$predictions, data$data[1:20, ], data$data[21:30, ])
+  new = data$data[c(5, 2, 9), ]
+  check(res$predictor(new), data$data, new)
+})
+
+test_that("regression with a combiner works if the regressor predicts standard errors", {
+  set.seed(1)
+  x = runif(30)
+  data = input(data.frame(id = 1:30, x = x),
+               data.frame(id = 1:30, b = 1 + x + rnorm(30, 0, 0.3), c = 2 - x + rnorm(30, 0, 0.3)))
+  data$train = list(1:20)
+  data$test = list(21:30)
+  attr(data, "hasSplits") = TRUE
+  res = regression(lrn("regr.lm"), data, combine = lrn("classif.rpart"))
+  res.se = regression(lrn("regr.lm", predict_type = "se"), data, combine = lrn("classif.rpart"))
+
+  # the combiner predicts an algorithm, which has no standard error
+  expect_equal(res.se$predictions, res$predictions)
+  expect_equal(res.se$predictor(data$data), res$predictor(data$data))
+})
+
+test_that("regression standard errors with algorithm features belong to their instance", {
+  set.seed(1)
+  x = runif(30)
+  data = input(data.frame(id = 1:30, x = x),
+               data.frame(id = 1:30, b = 1 + x + rnorm(30, 0, 0.3), c = 2 - x + rnorm(30, 0, 0.3), d = 1.5 + rnorm(30, 0, 0.3)),
+               algorithmFeatures = data.frame(algo = c("b", "c", "d"), f = c(1, 2, 4)))
+  # the order of the instances is different for each algorithm
+  data$data = data$data[sample(nrow(data$data)), ]
+  rownames(data$data) = NULL
+  data$train = list(which(data$data$id <= 20))
+  data$test = list(which(data$data$id > 20))
+  attr(data, "hasSplits") = TRUE
+  learner = lrn("regr.lm", predict_type = "se")
+  res = regression(learner, data)
+
+  check = function(preds, train, test) {
+    task = as_task_regr(train[c("performance", "x", "f")], target = "performance")
+    expected = learner$clone(deep = TRUE)$train(task)$predict_newdata(test[c("x", "f")])
+    expect_equal(nrow(preds), nrow(test))
+    p = preds[match(paste(test$id, test$algo), paste(preds$id, preds$algorithm)), ]
+    expect_equal(p$score, expected$response)
+    expect_equal(p$se, expected$se)
+  }
+  check(res$predictions, data$data[data$train[[1]], ], data$data[data$test[[1]], ])
+  new = data$data[data$data$id %in% c(5, 2, 9), ]
+  check(res$predictor(new), data$data, new)
+})
