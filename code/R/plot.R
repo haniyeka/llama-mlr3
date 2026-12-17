@@ -40,7 +40,7 @@ function(metric, modelx, modely, datax, datay=datax, addCostsx=NULL, addCostsy=N
     scoresy = cbind(edatay, data.frame(scorey=metric(datay, modely, addCosts=addCostsy, ...)))
 
     d = merge(scoresx, scoresy, by=idCols)
-    ggplot(d, aes_string(x="scorex", y="scorey")) +
+    ggplot(d, aes(x=.data$scorex, y=.data$scorey)) +
         geom_abline(slope = 1) +
         geom_point(pargs)
 }
