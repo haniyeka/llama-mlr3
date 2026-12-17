@@ -160,3 +160,39 @@ test_that("regression standard errors with algorithm features belong to their in
   new = data$data[data$data$id %in% c(5, 2, 9), ]
   check(res$predictor(new), data$data, new)
 })
+
+test_that("regression standard errors with ranger are those of ranger", {
+  # ranger is the random forest that predicts standard errors in mlr3
+  # (regr.randomForest doesn't)
+  skip_if_not_installed("ranger")
+  set.seed(1)
+  x = runif(40)
+  data = input(data.frame(id = 1:40, x = x),
+               data.frame(id = 1:40, b = 1 + x + rnorm(40, 0, 0.3), c = 2 - x + rnorm(40, 0, 0.3)))
+  data$train = list(1:30)
+  data$test = list(31:40)
+  attr(data, "hasSplits") = TRUE
+  learner = lrn("regr.ranger", predict_type = "se", num.trees = 50, seed = 1, num.threads = 1)
+  # ranger warns that it doesn't calibrate the standard errors when it
+  # predicts 20 instances or fewer; that is expected here
+  quiet = function(expr) withCallingHandlers(expr, warning = function(w) {
+    if(grepl("no calibration performed", conditionMessage(w))) invokeRestart("muffleWarning")
+  })
+  res = quiet(regression(learner, data))
+
+  check = function(preds, train, test) {
+    expect_false(anyNA(preds$se))
+    expect_true(all(preds$se > 0))
+    for (alg in c("b", "c")) {
+      task = as_task_regr(data.frame(y = train[[alg]], x = train$x), target = "y")
+      expected = quiet(learner$clone(deep = TRUE)$train(task)$predict_newdata(data.frame(x = test$x)))
+      p = preds[preds$algorithm == alg, ]
+      p = p[match(test$id, p$id), ]
+      expect_equal(p$score, expected$response)
+      expect_equal(p$se, expected$se)
+    }
+  }
+  check(res$predictions, data$data[1:30, ], data$data[31:40, ])
+  new = data$data[c(5, 2, 9), ]
+  check(quiet(res$predictor(new)), data$data, new)
+})
