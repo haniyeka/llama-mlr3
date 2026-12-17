@@ -28,9 +28,9 @@ extra_pkgs <- c(
   # tests: classif.J48, classif.OneR, clust.SimpleKMeans (RWeka);
   #        classif.ranger (ranger)
   "RWeka", "ranger",
-  # examples in man/: classif.randomForest, classif.svm (e1071),
+  # examples in man/: classif.svm (e1071),
   #                   regr.ksvm (kernlab)
-  "randomForest", "e1071", "kernlab",
+  "e1071", "kernlab",
   # tuning with mlr3 (replaces ParamHelpers designs, PLAN step 5)
   "mlr3tuning", "paradox"
 )

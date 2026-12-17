@@ -58,6 +58,9 @@ automatically if a \code{future::plan} with at least two workers is set; see
 If the given classifier supports case weights and \code{use.weights} is
 \code{TRUE}, the performance difference between the best and the worst algorithm
 is passed as a weight for each instance.
+This weight is 0 for instances on which all algorithms perform the same. Some
+learners, e.g. \code{classif.randomForest}, do not accept weights of 0; use
+\code{classif.ranger} or \code{use.weights = FALSE}.
 
 If all predictions of an underlying machine learning model are \code{NA}, it
 will count as 0 towards the score.
@@ -118,7 +121,7 @@ sum(successes(folds, res))
 res$predictor(satsolvers$data[satsolvers$features])
 
 # use probabilities instead of labels
-res = classifyPairs(classifier=lrn("classif.randomForest",
+res = classifyPairs(classifier=lrn("classif.ranger",
                                 predict_type = "prob"), data=folds)
 
 # combine predictions using J48 induced classifier instead of majority vote

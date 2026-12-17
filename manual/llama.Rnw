@@ -104,7 +104,7 @@ we're going to use a random forest classifier. Now train a simple classification
 model that predicts the best algorithm.
 
 <<message=FALSE>>=
-model = classify(lrn("classif.randomForest"), folds)
+model = classify(lrn("classif.ranger"), folds)
 @
 
 Great! Now let's see how well this model is doing and compare its performance to
@@ -121,7 +121,7 @@ While we are quite far off the virtual best, our classifier beats the single
 best algorithm! Not bad for a model trained in a single line of code.
 
 You can use any other classification algorithms instead of
-\lstinline{randomForest} of course. You can also train regression or cluster
+\lstinline{ranger} of course. You can also train regression or cluster
 models, use different train/test splits or preprocess the data by selecting the
 most important features. More details in the on-line documentation, or just
 continue reading for an in-depth tour of LLAMA.
@@ -680,7 +680,7 @@ head(predictions)
 @
 
 Oh and if you want better model performance than the single best, try the
-\lstinline{randomForest} classifier from the quick start.
+\lstinline{ranger} classifier from the quick start.
 
 \subsection{Other available model types}
 
@@ -1147,7 +1147,7 @@ the performance of two ``real'' models instead of a model and a baseline.
 
 <<perf-scatter-models, fig.cap="PAR10 performance comparison between J48 decision tree and random forest selection models.">>=
 model1 = classify(lrn("classif.J48"), folds)
-model2 = classify(lrn("classif.randomForest"), folds)
+model2 = classify(lrn("classif.ranger"), folds)
 perfScatterPlot(parscores, model1, model2, folds) + scale_x_log10() + scale_y_log10() + xlab("J48") + ylab("random forest")
 @
 
@@ -1458,8 +1458,8 @@ unsatisfiableData = input(featureData, subset(performanceData, (!satisfiable$sat
 
 satisfiableFolds = cvFolds(satisfiableData)
 unsatisfiableFolds = cvFolds(unsatisfiableData)
-satisfiableModel = classifyPairs(lrn("classif.randomForest"), satisfiableFolds)
-unsatisfiableModel = classifyPairs(lrn("classif.randomForest"), unsatisfiableFolds)
+satisfiableModel = classifyPairs(lrn("classif.ranger"), satisfiableFolds)
+unsatisfiableModel = classifyPairs(lrn("classif.ranger"), unsatisfiableFolds)
 @
 
 Let's walk through it step by step. First, we read all the relevant data, as in

@@ -47,6 +47,9 @@ automatically if a \code{future::plan} with at least two workers is set; see
 If the given classifier supports case weights and \code{use.weights} is
 \code{TRUE}, the performance difference between the best and the worst algorithm
 is passed as a weight for each instance.
+This weight is 0 for instances on which all algorithms perform the same. Some
+learners, e.g. \code{classif.randomForest}, do not accept weights of 0; use
+\code{classif.ranger} or \code{use.weights = FALSE}.
 
 If a list of classifiers is supplied in \code{classifier}, ensemble
 classification is performed. That is, the models are trained and used to make
@@ -113,7 +116,7 @@ res$predictor(satsolvers$data[satsolvers$features])
 res = classify(classifier=lrn("classif.svm"), data=folds)
 
 # use probabilities instead of labels
-res = classify(classifier=lrn("classif.randomForest", predict_type = "prob"), data=folds)
+res = classify(classifier=lrn("classif.ranger", predict_type = "prob"), data=folds)
 
 # ensemble classification
 rese = classify(classifier=list(lrn("classif.J48"),
