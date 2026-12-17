@@ -52,6 +52,15 @@ RUN Rscript install_deps.R > install_deps.log 2>&1 \
     && tail -n 1 install_deps.log \
     || { grep -B 40 '^ERROR: ' install_deps.log; tail -n 20 install_deps.log; exit 1; }
 
+# Weka add-on for clust.xmeans, used by the cluster examples; it is not part
+# of RWeka. WEKA_HOME is writable because Weka writes to it when it starts
+# and the checks don't run as root.
+ENV WEKA_HOME=/opt/wekafiles
+RUN mkdir -p "$WEKA_HOME" \
+    && Rscript -e 'RWeka::WPM("refresh-cache"); RWeka::WPM("install-package", "XMeans")' > /dev/null \
+    && test -f "$WEKA_HOME/packages/XMeans/XMeans.jar" \
+    && chmod -R a+rwX "$WEKA_HOME"
+
 # The package source. code/inst/manual/llama.pdf is a symlink to
 # ../../../manual/llama.pdf, so copy its target too.
 COPY manual/llama.pdf manual/llama.pdf

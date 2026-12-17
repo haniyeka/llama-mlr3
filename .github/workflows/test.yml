@@ -2,6 +2,12 @@
 # R versions and run R CMD build + R CMD check --as-cran on the llama package
 # in code/. The check logs are uploaded as an artifact of each run.
 #
+# A second job, "Full check", runs R CMD check without --as-cran and with
+# everything that is usually switched off because it takes long: \dontrun and
+# \donttest examples, the examples and tests behind RUN_EXPENSIVE, and the
+# tests that are skipped on CRAN. It takes 2 hours or more, so it only runs
+# when started by hand with "Run the full check" ticked.
+#
 # Run it from the Actions tab: "R CMD check" -> "Run workflow".
 name: R CMD check
 
@@ -15,6 +21,12 @@ on:
         required: true
         default: all
         type: string
+      full_check:
+        description: >-
+          Run the full check (R 4.6.2, takes 2 hours or more)
+        required: false
+        default: false
+        type: boolean
 
   push:
   #  branches: [ci-docker]
@@ -24,7 +36,8 @@ permissions:
   contents: read
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}-${{ inputs.r_version || 'all' }}
+  # a full check has its own group, so a push doesn't cancel it
+  group: ${{ github.workflow }}-${{ github.ref }}-${{ inputs.r_version || 'all' }}-${{ inputs.full_check && 'full' || 'quick' }}
   cancel-in-progress: true
 
 jobs:
@@ -106,6 +119,61 @@ jobs:
         uses: actions/upload-artifact@v7.0.2
         with:
           name: check-r-${{ matrix.r }}
+          path: |
+            check/*.Rcheck/
+            check/*.tar.gz
+          if-no-files-found: warn
+          retention-days: 14
+
+  full:
+    name: Full check (R 4.6.2)
+    # only when started by hand with "Run the full check" ticked
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.full_check }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    env:
+      R_VERSION: "4.6.2"
+    steps:
+      - name: Check out
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Build the image (R 4.6.2)
+        run: docker build --build-arg R_VERSION="$R_VERSION" -t "llama-check:$R_VERSION" .
+
+      - name: R CMD build + full R CMD check
+        run: |
+          mkdir -p check
+          docker run --rm \
+            --user "$(id -u):$(id -g)" -e HOME=/tmp \
+            -e RUN_EXPENSIVE=true -e NOT_CRAN=true \
+            -v "$PWD/check:/out" -w /out \
+            "llama-check:$R_VERSION" \
+            bash -c 'R CMD build /llama/code && R CMD check --run-dontrun --run-donttest --no-manual llama_*.tar.gz'
+
+      - name: Summary (fail on ERROR or WARNING)
+        if: always()
+        run: |
+          log=check/llama.Rcheck/00check.log
+          if [ ! -f "$log" ]; then
+            echo "No check log: the image build or R CMD build failed (see above)." | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+          {
+            echo "### Full check, R $R_VERSION"
+            echo '```'
+            grep -E '(ERROR|WARNING|NOTE)$|^Status:' "$log" || true
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          grep '^Status:' "$log"
+          ! grep -qE '^Status:.*(ERROR|WARNING)' "$log"
+
+      - name: Upload check results
+        if: always()
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: check-full
           path: |
             check/*.Rcheck/
             check/*.tar.gz
