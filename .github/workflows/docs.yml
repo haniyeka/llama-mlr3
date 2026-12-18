@@ -1,0 +1,78 @@
+# Build the pkgdown site of the llama package (code/, configured in
+# code/_pkgdown.yml) in the same Docker image as the checks, and publish it
+# with GitHub Pages.
+#
+# Once: Settings -> Pages -> Build and deployment -> Source: "GitHub Actions".
+# Then run it from the Actions tab: "Docs" -> "Run workflow".
+name: Docs
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build the site
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      R_VERSION: "4.6.2"
+    steps:
+      - name: Check out
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Build the image (R 4.6.2)
+        run: docker build --build-arg R_VERSION="$R_VERSION" -t "llama-check:$R_VERSION" .
+
+      # pkgdown is only needed here, so it is installed when the site is
+      # built, not in the image. The package is copied because pkgdown writes
+      # into the package folder; manual/ is copied too, since
+      # code/inst/manual/llama.pdf links to it.
+      - name: Build the site with pkgdown
+        run: |
+          mkdir -p site
+          docker run --rm \
+            --user "$(id -u):$(id -g)" -e HOME=/tmp \
+            -v "$PWD/site:/out" \
+            "llama-check:$R_VERSION" \
+            bash -c '
+              set -e
+              mkdir -p /tmp/lib /tmp/w
+              Rscript -e "install.packages(\"pkgdown\", lib = \"/tmp/lib\")"
+              cp -r /llama/code /llama/manual /tmp/w/
+              cd /tmp/w/code
+              R_LIBS=/tmp/lib Rscript -e "pkgdown::build_site(preview = FALSE, new_process = FALSE)"
+              cp -r docs/. /out/'
+          test -f site/index.html
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v6.0.0
+
+      - name: Upload the site
+        uses: actions/upload-pages-artifact@v5.0.1
+        with:
+          path: site
+
+  deploy:
+    name: Publish to GitHub Pages
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v5.0.1
