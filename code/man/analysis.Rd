@@ -23,6 +23,10 @@ possible portfolio compositions.
 
 It is automatically determined whether the performance value is to be minimised
 or maximised.
+
+The Shapley values are computed in Java, so \code{contributions} needs a
+working Java installation (through the \code{rJava} package). Java is only
+started when \code{contributions} is first called, not when LLAMA is loaded.
 }
 \value{
 A table listing the Shapley values for each algorithm in the portfolio.

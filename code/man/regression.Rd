@@ -87,7 +87,10 @@ saved in a different file.
  (e.g. the number of the fold for cross-validation). More than one prediction
  may be made for each instance and iteration. The score corresponds to the
  predicted performance value. If stacking is used, each prediction is simply the
- best algorithm with a score of 1.}
+ best algorithm with a score of 1. If the regressor predicts standard errors
+ (\code{predict_type = "se"}, e.g. \code{lrn("regr.ranger", predict_type =
+ "se")}), there is an additional column \code{se} with the standard error of
+ each predicted performance value.}
  \item{predictor}{a function that encapsulates the regression model learned on
  the \emph{entire} data set. Can be called with data for the same features with
  the same feature names as the training data to obtain predictions in the same

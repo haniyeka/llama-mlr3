@@ -17,7 +17,7 @@ models that enable selection of algorithms (using external machine learning
 functions) and evaluate those models.
 
 Data is input using \code{input} and can then be used to learn
-performance models. There are currently four main ways to create models.
+performance models. There are currently five main ways to create models.
 Classification (\code{classify}) creates a single machine learning model
 that predicts the algorithm to use as a label. Classification of pairs of
 algorithms (\code{classifyPairs}) creates a classification model for each pair

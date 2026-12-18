@@ -14,7 +14,8 @@ imputeCensored(data = NULL, estimator = lrn("regr.lm"),
 \arguments{
   \item{data}{the data to check for censored values to impute. The structure
   returned by \code{input}.}
-  \item{estimator}{the mlr regressor to use to impute the censored values.}
+  \item{estimator}{the mlr3 regression learner to use to impute the censored
+    values, e.g. \code{lrn("regr.lm")} (the default).}
   \item{epsilon}{the convergence criterion. Default 0.1.}
   \item{maxit}{the maximum number of iterations. Default 1000.}
 }
