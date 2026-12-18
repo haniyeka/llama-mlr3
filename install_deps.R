@@ -32,7 +32,9 @@ extra_pkgs <- c(
   #                   regr.ksvm (kernlab)
   "e1071", "kernlab",
   # tuning with mlr3 (replaces ParamHelpers designs, PLAN step 5)
-  "mlr3tuning", "paradox"
+  "mlr3tuning", "paradox",
+  # test coverage, reported in CI
+  "covr"
 )
 # Not on CRAN.
 universe_pkgs <- c(mlr3extralearners = "https://mlr-org.r-universe.dev")

@@ -2,7 +2,10 @@
 # R versions and run R CMD build + R CMD check --as-cran on the llama package
 # in code/. The check logs are uploaded as an artifact of each run.
 #
-# A second job, "Full check", runs R CMD check without --as-cran and with
+# A "Test coverage" job reports how much of llama's code the tests run
+# (covr), in total and per file, in the run's summary.
+#
+# A further job, "Full check", runs R CMD check without --as-cran and with
 # everything that is usually switched off because it takes long: \dontrun and
 # \donttest examples, the examples and tests behind RUN_EXPENSIVE, and the
 # tests that are skipped on CRAN. It takes 2 hours or more, so it only runs
@@ -122,6 +125,56 @@ jobs:
           path: |
             check/*.Rcheck/
             check/*.tar.gz
+          if-no-files-found: warn
+          retention-days: 14
+
+  coverage:
+    name: Test coverage (R 4.6.2)
+    # not with the full check, which is about the slow tests
+    if: ${{ !inputs.full_check }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      R_VERSION: "4.6.2"
+    steps:
+      - name: Check out
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Build the image (R 4.6.2)
+        run: docker build --build-arg R_VERSION="$R_VERSION" -t "llama-check:$R_VERSION" .
+
+      # The share of llama's code that the tests run, in total and per file.
+      # Only reported: a low number does not fail the run, failing tests do.
+      - name: Measure coverage with covr
+        run: |
+          mkdir -p coverage
+          docker run --rm \
+            --user "$(id -u):$(id -g)" -e HOME=/tmp \
+            -e NOT_CRAN=true \
+            -v "$PWD/coverage:/out" \
+            "llama-check:$R_VERSION" \
+            Rscript -e '
+              cov <- covr::package_coverage("/llama/code", type = "tests", quiet = TRUE)
+              files <- sort(covr::coverage_to_list(cov)$filecoverage)
+              lines <- c(sprintf("Total: %.1f%%", covr::percent_coverage(cov)), "",
+                         sprintf("%-32s %5.1f%%", names(files), files))
+              writeLines(lines, "/out/coverage.txt")
+              cat(lines, sep = "\n")'
+          {
+            echo "### Test coverage, R $R_VERSION"
+            echo '```'
+            cat coverage/coverage.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload coverage
+        if: always()
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: coverage
+          path: coverage/
           if-no-files-found: warn
           retention-days: 14
 
