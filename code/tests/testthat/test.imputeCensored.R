@@ -80,3 +80,34 @@ test_that("imputeCensored works with its default learner", {
     expect_equal(res$data$foo[6:10], 6:10)
     expect_true(all(res$data$bar))
 })
+
+impute.data = input(data.frame(id = 1:6, f = 1:6),
+    data.frame(id = 1:6, a = c(2, 4, 6, 8, 10, 3), b = c(1, 1, 1, 1, 1, 1)),
+    successes = data.frame(id = 1:6, a = c(TRUE, TRUE, TRUE, TRUE, TRUE, FALSE), b = TRUE))
+
+test_that("imputeCensored checks its arguments", {
+    expect_error(imputeCensored(impute.data, "regr.lm"),
+        "Need regressor to impute values!", fixed = TRUE)
+    nosucc = impute.data
+    nosucc$success = NULL
+    expect_error(imputeCensored(nosucc),
+        "Need successes to impute censored values!", fixed = TRUE)
+    expect_error(imputeCensored(impute.data, epsilon = 0),
+        "Epsilon must be > 0!", fixed = TRUE)
+})
+
+test_that("imputeCensored keeps the original data and imputes only censored values", {
+    res = imputeCensored(impute.data)
+    expect_equal(res$original_data, impute.data$data)
+    # a = 2 * f on the solved instances, so regr.lm imputes 12 for instance 6
+    expect_equal(res$data$a, c(2, 4, 6, 8, 10, 12))
+    expect_equal(res$data$b, impute.data$data$b)
+    expect_true(all(res$data$a_success))
+})
+
+test_that("imputeCensored warns when it does not converge", {
+    # the first imputation (12) is far from the censored value (3), so one
+    # iteration is not enough with a small epsilon
+    expect_warning(imputeCensored(impute.data, epsilon = 1e-10, maxit = 1),
+        "Did not reach convergence within 1 iterations for a.", fixed = TRUE)
+})
