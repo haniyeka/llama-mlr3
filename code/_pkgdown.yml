@@ -5,6 +5,9 @@
 
 template:
   bootstrap: 5
+  # a ready-made Bootswatch theme (https://bootswatch.com/flatly/)
+  bootswatch: flatly
+  theme: arrow-light
 
 # No "Developed by" footer and no developers box on the home page: many
 # people have worked on llama, and DESCRIPTION does not list them all yet.
