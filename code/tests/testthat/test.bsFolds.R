@@ -134,3 +134,15 @@ test_that("bsFolds replaces existing splits", {
                                   function(x) { intersect(dfs.algo$train[[x]], dfs.algo$test[[x]]) }) == 0)))
 })
 
+
+test_that("bsFolds keeps the rows of an instance together with algorithm features", {
+    folds = bsFolds(d.algo, nfolds = 5L)
+    ids = d.algo$data$id
+    for(i in 1:5) {
+        train = folds$train[[i]]
+        expect_length(intersect(ids[train], ids[folds$test[[i]]]), 0)
+        expect_setequal(c(train, folds$test[[i]]), 1:nrow(d.algo$data))
+        # all rows of each instance in the training set
+        expect_setequal(train, which(ids %in% ids[train]))
+    }
+})

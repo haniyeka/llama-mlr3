@@ -201,3 +201,26 @@ test_that("cvFolds class and attributes", {
     expect_true(attr(dfs, "hasSplits"))
 })
 
+
+test_that("cvFolds keeps the rows of an instance together with algorithm features", {
+    folds = cvFolds(d.algo, nfolds = 5L)
+    ids = d.algo$data$id
+    for(i in 1:5) {
+        # no instance in both train and test, and all its rows in one of them
+        expect_length(intersect(ids[folds$train[[i]]], ids[folds$test[[i]]]), 0)
+        expect_setequal(c(folds$train[[i]], folds$test[[i]]), 1:nrow(d.algo$data))
+    }
+    # each instance is in exactly one test set
+    testids = unlist(lapply(folds$test, function(x) unique(ids[x])))
+    expect_setequal(testids, unique(ids))
+    expect_length(testids, length(unique(ids)))
+})
+
+test_that("cvFolds leave-one-out with algorithm features has one fold per instance", {
+    folds = cvFolds(d.algo, nfolds = -1L)
+    expect_length(folds$test, length(unique(d.algo$data$id)))
+    for(x in folds$test) {
+        expect_length(unique(d.algo$data$id[x]), 1)
+        expect_length(x, length(d.algo$algorithmNames))
+    }
+})

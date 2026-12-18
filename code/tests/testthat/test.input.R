@@ -317,3 +317,34 @@ test_that("input notices failures of algorithms with _ in their name", {
     data = input(features, performances, successes = successes)
     expect_equal(data$best, c("a_success_x", "b", NA))
 })
+
+test_that("input errors when successes can't be linked", {
+    a = data.frame(a=c(1:5), b=rep.int(1, 5))
+    b = data.frame(a=c(1:5), c=rep.int(1, 5))
+    s = data.frame(x=c(1:5), c=rep.int(T, 5))
+
+    expect_error(input(a, b, successes = s),
+        "Successes can't be linked to rest of data -- no common columns!", fixed = TRUE)
+})
+
+test_that("input errors on extra data with algorithm features", {
+    a = data.frame(a=c(1:5), b=rep.int(1, 5))
+    b = data.frame(a=c(1:5), c=rep.int(1, 5), d=rep.int(0, 5))
+    c = data.frame(algo=c("c", "d"), e=c(3, 4))
+
+    expect_error(input(a, b, c, extra=data.frame(a=c(1:5), foo=c(1:5))),
+        "extras can't be linked to rest of data -- not yet implemented with algorithmic features!", fixed = TRUE)
+})
+
+test_that("input errors when costs can't be linked", {
+    a = data.frame(a=c(1:5), b=rep.int(1, 5))
+    b = data.frame(a=c(1:5), c=rep.int(1, 5))
+
+    expect_error(input(a, b, costs=data.frame(x=c(1:5), b=c(1:5))),
+        "Costs can't be linked to rest of data -- no common columns!", fixed = TRUE)
+
+    groups = list(g1=c("b"))
+    costs = list(groups=groups, values=data.frame(x=c(1:5), g1=c(1:5)))
+    expect_error(input(a, b, costs=costs),
+        "Costs can't be linked to rest of data -- no common columns!", fixed = TRUE)
+})
