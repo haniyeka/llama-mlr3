@@ -1,0 +1,72 @@
+# pkgdown site for llama. Build locally (from code/) with
+#   pkgdown::build_site()
+# The site goes to docs/, which is not part of the package (.Rbuildignore).
+# The address (url:) is set once the repository's home is decided (PLAN D8).
+
+template:
+  bootstrap: 5
+
+# No "Developed by" footer and no developers box on the home page: many
+# people have worked on llama, and DESCRIPTION does not list them all yet.
+footer:
+  structure:
+    left: built_with
+    right: empty
+  components:
+    empty: ""
+
+home:
+  sidebar:
+    structure: [links, license, community, citation, dev]
+
+navbar:
+  structure:
+    left: [reference]
+    right: [search, github]
+
+reference:
+- title: Package
+  contents:
+  - llama-package
+
+- title: Data
+  desc: Reading performance data and splitting it for training and testing.
+  contents:
+  - input
+  - satsolvers
+  - cvFolds
+  - bsFolds
+  - trainTest
+  - normalize
+  - imputeCensored
+
+- title: Algorithm selection models
+  desc: Learning which algorithm to use for each instance.
+  contents:
+  - classify
+  - classifyPairs
+  - regression
+  - regressionPairs
+  - cluster
+  - tuneModel
+
+- title: Baselines
+  desc: The virtual best and the single best algorithm, to compare against.
+  contents:
+  - misc
+
+- title: Evaluation
+  desc: How good the selections are, per instance.
+  contents:
+  - parscores
+  - misclassificationPenalties
+  - successes
+
+- title: Analysis and plots
+  contents:
+  - contributions
+  - perfScatterPlot
+
+- title: Printing
+  contents:
+  - helpers
