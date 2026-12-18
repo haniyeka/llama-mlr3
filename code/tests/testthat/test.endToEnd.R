@@ -60,3 +60,16 @@ test_that("cluster works end to end", {
     skip_if_not_installed("RWeka")
     e2e.check(cluster, lrn("clust.SimpleKMeans", N = 2), "cluster")
 })
+
+test_that("predictors error when a feature is missing", {
+    set.seed(1)
+    folds = cvFolds(e2e.data, nfolds = 3L)
+    models = list(
+        classify(lrn("classif.rpart"), folds),
+        classifyPairs(lrn("classif.rpart"), folds),
+        regression(lrn("regr.rpart"), folds),
+        regressionPairs(lrn("regr.rpart"), folds))
+    for(m in models) {
+        expect_error(m$predictor(data.frame(id = 1:2)))
+    }
+})

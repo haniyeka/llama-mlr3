@@ -14,6 +14,27 @@ test_that("contributions respects minimize", {
     expect_equal(cs[[2]], 5)
 })
 
+test_that("contributions match a small example worked out by hand", {
+    # a is better on instance 1, b on instance 2, c is in the middle on both.
+    # Coalition values (sum over instances of the best in the coalition):
+    # a, b, c: 6; ab: 2; ac, bc: 4; abc: 2. c adds nothing once a and b are
+    # in the portfolio, so its contribution is lower. The differences do not
+    # depend on whether a constant is deducted from the coalition values.
+    d = list(data=data.frame(a=c(1, 5), b=c(5, 1), c=c(3, 3)),
+        performance=c("a", "b", "c"), minimize=TRUE)
+    class(d) = "llama.data"
+    cs = contributions(d)
+    expect_named(cs, c("a", "b", "c"))
+    expect_equal(cs[["a"]], cs[["b"]])
+    expect_equal(cs[["a"]] - cs[["c"]], 1)
+
+    # the same with maximization: a, b, c: 6; ab: 10; ac, bc: 8; abc: 10
+    d$minimize = FALSE
+    cs = contributions(d)
+    expect_equal(cs[["a"]], cs[["b"]])
+    expect_equal(cs[["a"]] - cs[["c"]], 1)
+})
+
 test_that("contributions raises error if no data given", {
     expect_error(contributions(), "Need data to determine contributions!")
 })
