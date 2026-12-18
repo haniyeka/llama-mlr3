@@ -45,3 +45,17 @@ test_that("print.llama.model shows the model", {
         "Add costs: TRUE",
         "Tuned: FALSE"))
 })
+
+test_that("print.llama.model works for predictors and baseline models", {
+    model = classify(testclassifier, d)
+    expect_equal(capture.output(print(model$predictor)), c(
+        "Type: classify",
+        "Has predictions: FALSE",
+        "Add costs: TRUE",
+        "Tuned: FALSE"))
+    expect_equal(capture.output(print(vbs)), c(
+        "Type: virtual best",
+        "Has predictions: FALSE",
+        "Add costs: FALSE",
+        "Tuned: FALSE"))
+})
