@@ -12,11 +12,13 @@ Authors@R: c(
     person("Haniye", "Kashgarani", email = "hkashgar@purdue.edu", role = "ctb"),
     person("Joel", "Chambers", role = "ctb"))
 Description: Provides functionality to train and evaluate algorithm selection models for portfolios.
-Depends: R (>= 4.0), mlr3 (>= 0.16.1), mlr3cluster, mlr3learners
+Depends: R (>= 4.0), mlr3 (>= 1.8.0), mlr3cluster, mlr3learners
 Imports: rJava, future, future.apply, ggplot2, checkmate, BBmisc, plyr, data.table
 Suggests: testthat, paradox, R6, ranger, RWeka, mlr3extralearners
 Additional_repositories: https://mlr-org.r-universe.dev
 License: BSD_3_clause + file LICENSE
+SystemRequirements: Java (>= 8)
+Encoding: UTF-8
 URL: https://bitbucket.org/lkotthoff/llama
 Roxygen: list(markdown = TRUE)
 RoxygenNote: 7.2.3
