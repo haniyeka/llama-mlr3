@@ -57,7 +57,7 @@ runs give different results; a plan with a single worker is run sequentially.
 \author{
 Lars Kotthoff, Bernd Bischl
 
-contributions by Barry Hurley, Talal Rahwan, Damir Pulatov, Haniye Kashgarani
+contributions by Barry Hurley, Talal Rahwan, Damir Pulatov, Haniye Kashgarani, Joel Chambers
 
 Maintainer: Lars Kotthoff <larsko@uwyo.edu>
 }

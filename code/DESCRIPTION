@@ -3,13 +3,14 @@ Type: Package
 Title: Leveraging Learning to Automatically Manage Algorithms
 Version: 0.10.1
 Date: 2021-03-16
-Author: Lars Kotthoff [aut,cre],
-    Bernd Bischl [aut],
-    Barry Hurley [ctb],
-    Talal Rahwan [ctb],
-    Damir Pulatov [ctb],
-    Haniye Kashgarani [ctb]
-Maintainer: Lars Kotthoff <larsko@uwyo.edu>
+Authors@R: c(
+    person("Lars", "Kotthoff", email = "larsko@uwyo.edu", role = c("aut", "cre")),
+    person("Bernd", "Bischl", role = "aut"),
+    person("Barry", "Hurley", role = "ctb"),
+    person("Talal", "Rahwan", role = "ctb"),
+    person("Damir", "Pulatov", role = "ctb"),
+    person("Haniye", "Kashgarani", role = "ctb"),
+    person("Joel", "Chambers", role = "ctb"))
 Description: Provides functionality to train and evaluate algorithm selection models for portfolios.
 Depends: R (>= 4.0), mlr3 (>= 0.16.1), mlr3cluster, mlr3learners, mlr3extralearners
 Imports: rJava, future, future.apply, ggplot2, checkmate, BBmisc, plyr, data.table
