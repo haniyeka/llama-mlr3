@@ -10,7 +10,9 @@ evaluate them. The machine learning algorithms come from
 ## Installation
 
 The development version, which uses mlr3, can be installed from GitHub.
-One of its dependencies, mlr3extralearners, is not on CRAN:
+mlr3extralearners, which has J48 and other Weka learners used in the
+examples, is not on CRAN; install it too and load it with
+`library(mlr3extralearners)` when you need those learners:
 
 ```r
 install.packages("mlr3extralearners", repos = "https://mlr-org.r-universe.dev")

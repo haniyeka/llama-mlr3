@@ -44,6 +44,7 @@ folds = cvFolds(satsolvers)
 test_that("classify", {
     skip.expensive()
     skip_if_not_installed("RWeka")
+    skip_if_not_installed("mlr3extralearners")
 
     res = classify(classifier=lrn("classif.OneR"), data=folds)
     expect_true(sum(parscores(folds, res)) > vbsp)
@@ -74,6 +75,7 @@ test_that("classify", {
 test_that("classifyPairs", {
     skip.expensive()
     skip_if_not_installed("RWeka")
+    skip_if_not_installed("mlr3extralearners")
 
     res = classifyPairs(classifier=lrn("classif.OneR"), data=folds)
     expect_true(sum(parscores(folds, res)) > vbsp)
@@ -93,6 +95,7 @@ test_that("classifyPairs", {
 test_that("cluster", {
     skip.expensive()
     skip_if_not_installed("RWeka")
+    skip_if_not_installed("mlr3extralearners")
 
     res = cluster(clusterer=lrn("clust.SimpleKMeans"), data=folds, pre=normalize)
     expect_true(sum(parscores(folds, res)) > vbsp)
@@ -129,6 +132,7 @@ test_that("cluster", {
 test_that("regression", {
     skip.expensive()
     skip_if_not_installed("RWeka")
+    skip_if_not_installed("mlr3extralearners")
 
     res = regression(regressor=lrn("regr.lm"), data=folds)
     expect_true(sum(parscores(folds, res)) > vbsp)
@@ -158,6 +162,7 @@ test_that("regression", {
 test_that("regressionPairs", {
     skip.expensive()
     skip_if_not_installed("RWeka")
+    skip_if_not_installed("mlr3extralearners")
 
     res = regressionPairs(regressor=lrn("regr.lm"), data=folds)
     expect_true(sum(parscores(folds, res)) > vbsp)
@@ -175,6 +180,7 @@ test_that("regressionPairs", {
 
 test_that("perfScatterPlot", {
     skip.expensive()
+    skip_if_not_installed("mlr3extralearners")
 
     model = classify(classifier=lrn("classif.J48"), data=folds)
     library(ggplot2)
@@ -194,6 +200,7 @@ test_that("perfScatterPlot", {
 test_that("tune", {
     skip.expensive()
     skip_if_not_installed("RWeka")
+    skip_if_not_installed("mlr3extralearners")
 
     ps = paradox::ps(M = paradox::p_int(lower = 1, upper = 100))
     design = as.data.frame(paradox::generate_design_random(ps, 10)$data)

@@ -59,7 +59,7 @@ Lars Kotthoff, Bernd Bischl
 
 contributions by Barry Hurley, Talal Rahwan, Damir Pulatov, Haniye Kashgarani, Joel Chambers
 
-Maintainer: Lars Kotthoff <larsko@uwyo.edu>
+Maintainer: Lars Kotthoff <lk223@st-andrews.ac.uk>
 }
 \references{
 Kotthoff, L. (2013)
@@ -73,6 +73,7 @@ Algorithm Selection for Combinatorial Search Problems: A survey.
 \keyword{ package }
 \examples{
 if(Sys.getenv("RUN_EXPENSIVE") == "true") {
+library(mlr3extralearners) # J48 and other Weka learners
 data(satsolvers)
 folds = cvFolds(satsolvers)
 

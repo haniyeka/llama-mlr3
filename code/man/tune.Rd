@@ -73,6 +73,7 @@ Bernd Bischl, Lars Kotthoff
 }
 \examples{
 if(Sys.getenv("RUN_EXPENSIVE") == "true") {
+library(mlr3extralearners) # J48 and other Weka learners
 data(satsolvers)
 
 learner = lrn("classif.J48")

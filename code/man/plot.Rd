@@ -57,6 +57,7 @@ Lars Kotthoff
 }
 \examples{
 if(Sys.getenv("RUN_EXPENSIVE") == "true") {
+library(mlr3extralearners) # J48 and other Weka learners
 data(satsolvers)
 folds = cvFolds(satsolvers)
 model = classify(classifier=lrn("classif.J48"), data=folds)

@@ -104,6 +104,7 @@ Ensemble Classification for Constraint Solver Configuration.
 }
 \examples{
 if(Sys.getenv("RUN_EXPENSIVE") == "true") {
+library(mlr3extralearners) # J48 and other Weka learners
 data(satsolvers)
 folds = cvFolds(satsolvers)
 
