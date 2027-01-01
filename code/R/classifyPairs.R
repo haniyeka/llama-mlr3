@@ -111,8 +111,11 @@ function(classifier=NULL, data=NULL, pre=function(x, y=NULL) { list(features=x) 
         } else {
             # mlr3 returns probabilities as a matrix
             pairpredictions = lapply(pairpredictions, as.data.frame)
-            tmp = cbind(tmp.names = unlist(lapply(pairpredictions, rownames)), rbind.fill(pairpredictions))
-            merged = ddply(tmp, "tmp.names", function(x) colSums(x[,-1], na.rm = TRUE))[-1]
+            # sum the votes per instance; group by the instance's position (a
+            # number), not by row name: row names are text and sort as "1",
+            # "10", "2", ..., which gave the votes to the wrong instances
+            tmp = cbind(tmp.idx = unlist(lapply(pairpredictions, function(p) seq_len(nrow(p)))), rbind.fill(pairpredictions))
+            merged = ddply(tmp, "tmp.idx", function(x) colSums(x[,-1], na.rm = TRUE))[-1]
             combinedpredictions = rbind.fill(lapply(1:nrow(merged), function(j) {
                 ord = order(unlist(merged[j,]), decreasing = TRUE)
                 data.frame(ids[j,,drop=F], algorithm=factor(names(merged)[ord]), score=as.numeric(merged[j,])[ord], iteration=i, row.names = NULL)
@@ -222,8 +225,11 @@ function(classifier=NULL, data=NULL, pre=function(x, y=NULL) { list(features=x) 
         } else {
             # mlr3 returns probabilities as a matrix
             pairpredictions = lapply(pairpredictions, as.data.frame)
-            tmp = cbind(tmp.names = unlist(lapply(pairpredictions, rownames)), rbind.fill(pairpredictions))
-            merged = ddply(tmp, "tmp.names", function(x) colSums(x[,-1], na.rm = TRUE))[-1]
+            # sum the votes per instance; group by the instance's position (a
+            # number), not by row name: row names are text and sort as "1",
+            # "10", "2", ..., which gave the votes to the wrong instances
+            tmp = cbind(tmp.idx = unlist(lapply(pairpredictions, function(p) seq_len(nrow(p)))), rbind.fill(pairpredictions))
+            merged = ddply(tmp, "tmp.idx", function(x) colSums(x[,-1], na.rm = TRUE))[-1]
             combinedpredictions = rbind.fill(lapply(1:nrow(merged), function(j) {
                 ord = order(unlist(merged[j,]), decreasing = TRUE)
                 data.frame(ids[j,,drop=F], algorithm=factor(names(merged)[ord]), score=as.numeric(merged[j,])[ord], iteration=i, row.names = NULL)

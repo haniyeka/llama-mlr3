@@ -135,3 +135,26 @@ test_that("classifyPairs works with probabilities and a combination function", {
   first = preds[!duplicated(preds$id),]
   expect_equal(as.character(first$algorithm), rep(c("a", "b", "c"), 9))
 })
+
+test_that("classifyPairs gives the votes to the right instances", {
+  # 40 instances: a is fastest for x <= 21, b for x > 21, c is always slowest.
+  # With 10 or more test instances, votes used to be summed by row name as
+  # text ("1", "10", "2", ...) and so went to the wrong instances.
+  x = 1:40
+  feats = data.frame(id = x, x = x)
+  perf = data.frame(id = x, a = ifelse(x <= 21, 1, 10), b = ifelse(x <= 21, 10, 1), c = 100)
+  dd = input(feats, perf)
+  dd$train = list(which(x %% 2 == 1))
+  dd$test = list(which(x %% 2 == 0))
+  attr(dd, "hasSplits") = TRUE
+  truth = ifelse(x <= 21, "a", "b")
+
+  res = classifyPairs(lrn("classif.rpart", minsplit = 2), dd)
+  first = res$predictions[!duplicated(res$predictions$id), ]
+  expect_equal(nrow(first), 20)
+  expect_equal(as.character(first$algorithm), truth[first$id])
+
+  preds = res$predictor(feats)
+  first = preds[!duplicated(preds$id), ]
+  expect_equal(as.character(first$algorithm), truth[first$id])
+})
