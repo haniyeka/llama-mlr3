@@ -16,7 +16,7 @@ examples, is not on CRAN; install it too and load it with
 
 ```r
 install.packages("mlr3extralearners", repos = "https://mlr-org.r-universe.dev")
-remotes::install_github("haniyeka/llama-mlr3", subdir = "code")
+remotes::install_github("coseal/llama", subdir = "code")
 ```
 
 The version on CRAN (0.10.1) still uses mlr.

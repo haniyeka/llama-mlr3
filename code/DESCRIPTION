@@ -19,6 +19,7 @@ Additional_repositories: https://mlr-org.r-universe.dev
 License: BSD_3_clause + file LICENSE
 SystemRequirements: Java (>= 8)
 Encoding: UTF-8
-URL: https://bitbucket.org/lkotthoff/llama
+URL: https://github.com/coseal/llama
+BugReports: https://github.com/coseal/llama/issues
 Roxygen: list(markdown = TRUE)
 RoxygenNote: 7.2.3

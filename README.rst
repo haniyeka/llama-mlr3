@@ -19,10 +19,16 @@ started. Here we go. In your R shell, type
 
 ::
 
-    install.packages("llama")
+    install.packages("mlr3extralearners", repos = "https://mlr-org.r-universe.dev")
+    remotes::install_github("coseal/llama", subdir = "code")
     require(llama)
 
-to install and load LLAMA. We're going to assume that you have two input CSV
+to install and load LLAMA. This is the development version, which uses
+`mlr3 <https://mlr3.mlr-org.com>`__; the version on CRAN (0.10.1) still uses
+mlr. mlr3extralearners, which has J48 and other Weka learners, is not on CRAN;
+load it with ``library(mlr3extralearners)`` when you need those learners.
+
+We're going to assume that you have two input CSV
 files for your data -- features and times. The rows designate problem instances
 and the columns feature and solver names. All files have an 'ID' column that
 allows to link them. Load them into the data structure required by LLAMA as
@@ -48,7 +54,7 @@ cross-validation.
 
 This will give you 10 folds for cross-validation. Now we're ready to train
 our first model. To do that, we'll need some machine learning algorithms --
-LLAMA is integrated with `mlr <https://github.com/berndbischl/mlr>`_ and
+LLAMA is integrated with `mlr3 <https://mlr3.mlr-org.com>`_ and
 supports all its learning algorithms. We're going to use a random forest here
 and train a simple classification model that predicts the best algorithm.
 
@@ -69,7 +75,7 @@ misclassification penalty.
 These are the numbers I get for the ``satsolvers`` data:
 
 :virtual best: 0
-:model: 74.73368
+:model: 77.55
 :single best: 122.3186
 
 While we are quite far off the virtual best, our classifier beats the single
